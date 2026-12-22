@@ -28,6 +28,9 @@ function getCloudflareContext(): CloudflareRequestContext | undefined {
 }
 
 function createWorkerClient(connectionString: string): PrismaClient {
+  if (!connectionString) {
+    throw new Error('DATABASE_URL is missing in Cloudflare Worker environment');
+  }
   const adapter = new PrismaNeon({ connectionString });
   return new PrismaClient({ adapter, log: ['error'] });
 }

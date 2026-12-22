@@ -40,10 +40,19 @@ export async function POST(req: Request) {
     );
   }
 
-  const user = await prisma.user.findFirst({
-    where: { email: parsed.data.email, isActive: true },
-    include: { shop: { select: { id: true, name: true } } }
-  });
+  let user;
+  try {
+    user = await prisma.user.findFirst({
+      where: { email: parsed.data.email, isActive: true },
+      include: { shop: { select: { id: true, name: true } } }
+    });
+  } catch (err) {
+    console.error('Login DB query failed:', err);
+    return NextResponse.json(
+      { error: 'Database unavailable. Check Worker DATABASE_URL secret.' },
+      { status: 503 }
+    );
+  }
 
   if (!user || !(await verifyPassword(parsed.data.password, user.passwordHash))) {
     return NextResponse.json({ error: 'Invalid email or password' }, { status: 401 });
