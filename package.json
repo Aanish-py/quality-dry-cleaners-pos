@@ -20,6 +20,7 @@
     "db:migrate": "prisma migrate dev",
     "db:migrate:deploy": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
+    "db:setup": "tsx scripts/setup-shop.ts",
     "db:studio": "prisma studio"
   },
   "dependencies": {
