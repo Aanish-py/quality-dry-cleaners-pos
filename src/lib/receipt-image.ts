@@ -210,8 +210,8 @@ export async function renderReceiptPngBlob(order: OrderDto, t: Translations): Pr
   ctx.fillStyle = '#FFFFFF';
   ctx.fillRect(0, 0, W, totalHeight);
 
-  // Header band (#0F232E)
-  ctx.fillStyle = '#0F232E';
+  // Header band (#0A0C0E)
+  ctx.fillStyle = '#0A0C0E';
   ctx.fillRect(0, 0, W, headerTextH);
 
   let y = 20;

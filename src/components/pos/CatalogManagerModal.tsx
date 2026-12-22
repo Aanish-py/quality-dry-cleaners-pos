@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { PosIcon } from '@/components/PosIcons';
 import type { CategoryDto, GarmentDto, Lang, PriceDto, ServiceDto } from '@/types/pos';
 import { localizedName, type Translations } from '@/lib/i18n/translations';
 import { rupeesToPaise } from '@/lib/money';
@@ -178,7 +179,7 @@ export function CatalogManagerModal({
         <div className="modal-head">
           <h2>{t.manageCatalogBtn}</h2>
           <button type="button" className="close-btn" onClick={onClose} aria-label="Close">
-            ✕
+            <PosIcon name="x" size={17} strokeWidth={2.2} />
           </button>
         </div>
 
@@ -244,7 +245,7 @@ export function CatalogManagerModal({
                   onChange={(e) => setCode(e.target.value.toUpperCase())}
                 />
               ) : section === 'garments' ? (
-                <div style={{ display: 'flex', gap: 6 }}>
+                <div className="catalog-extra-row">
                   <select
                     className="inp"
                     style={{ height: 40, fontSize: 13, padding: '0 6px' }}

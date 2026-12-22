@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { PosIcon } from '@/components/PosIcons';
 import type { GarmentDto, Lang, OrderDto, PosConfigDto, ServiceDto } from '@/types/pos';
 import { localizedName, type Translations } from '@/lib/i18n/translations';
 import { calculateBillTotals, formatInr, paiseToRupeesNumber, rupeesToPaise } from '@/lib/money';
@@ -108,7 +109,7 @@ export function EditBillModal({
             {t.editBill} · {order.billNumber}
           </h2>
           <button type="button" className="close-btn" onClick={onClose} aria-label="Close">
-            ✕
+            <PosIcon name="x" size={17} strokeWidth={2.2} />
           </button>
         </div>
 
@@ -162,10 +163,13 @@ export function EditBillModal({
             {activeExpressPct > 0 ? (
               <button
                 type="button"
-                className={`chip-toggle ${express ? 'on' : ''}`}
+                className={`chip-toggle express-toggle ${express ? 'on' : ''}`}
                 onClick={() => setExpress((v) => !v)}
               >
-                ⚡ {t.express} +{activeExpressPct}%
+                <PosIcon name="bolt" size={14} strokeWidth={2.2} />
+                <span>
+                  {t.express} +{activeExpressPct}%
+                </span>
               </button>
             ) : (
               <span />
@@ -238,14 +242,7 @@ export function EditBillModal({
             })}
           </div>
 
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: '1fr 90px 80px auto',
-              gap: 6,
-              alignItems: 'center'
-            }}
-          >
+          <div className="edit-add-row">
             <input
               className="inp"
               style={{ height: 40, fontSize: 13.5 }}

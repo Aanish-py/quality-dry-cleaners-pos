@@ -4,8 +4,8 @@
   "description": "Multi-device point-of-sale web app for Quality Dry Cleaners, Sangli",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#EEF3F6",
-  "theme_color": "#0F232E",
+  "background_color": "#F5F6F2",
+  "theme_color": "#102027",
   "orientation": "any",
   "icons": [
     {

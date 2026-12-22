@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import QRCode from 'qrcode';
+import { PosIcon } from '@/components/PosIcons';
 import type { OrderDto } from '@/types/pos';
 import type { Translations } from '@/lib/i18n/translations';
 import { formatInr } from '@/lib/money';
@@ -86,7 +87,7 @@ export function PrintModal({ order, t, onClose }: PrintModalProps) {
             {t.printBtn} · {order.billNumber}
           </h2>
           <button type="button" className="close-btn" onClick={onClose} aria-label="Close">
-            ✕
+            <PosIcon name="x" size={17} strokeWidth={2.2} />
           </button>
         </div>
 

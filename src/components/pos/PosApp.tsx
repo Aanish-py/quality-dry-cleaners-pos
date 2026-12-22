@@ -25,6 +25,7 @@ import { CatalogManagerModal } from './CatalogManagerModal';
 import { AuditLogModal } from './AuditLogModal';
 import { PrintModal } from './PrintModal';
 import { ReportsModal } from './ReportsModal';
+import { CommandPaletteModal } from './CommandPaletteModal';
 import {
   enqueueOutboxOp,
   getPendingOutboxOps,
@@ -57,6 +58,7 @@ export function PosApp({ initialBootstrap }: PosAppProps) {
   const [auditModalOpen, setAuditModalOpen] = useState(false);
   const [reportsModalOpen, setReportsModalOpen] = useState(false);
   const [printOrder, setPrintOrder] = useState<OrderDto | null>(null);
+  const [commandOpen, setCommandOpen] = useState(false);
 
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
@@ -155,7 +157,7 @@ export function PosApp({ initialBootstrap }: PosAppProps) {
     };
   }, [syncPendingOps]);
 
-  // Keyboard shortcuts on laptop: F2 -> New bill, / -> Search
+  // Keyboard shortcuts on laptop: Ctrl/Cmd+K -> Command palette, F2 -> New bill, / -> Search
   useEffect(() => {
     if (!data) return;
     function onKeyDown(e: KeyboardEvent) {
@@ -164,6 +166,18 @@ export function PosApp({ initialBootstrap }: PosAppProps) {
         target?.tagName === 'INPUT' ||
         target?.tagName === 'TEXTAREA' ||
         target?.tagName === 'SELECT';
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCommandOpen((v) => !v);
+        return;
+      }
+
+      if (e.key === 'Escape' && commandOpen) {
+        e.preventDefault();
+        setCommandOpen(false);
+        return;
+      }
 
       if (e.key === 'F2') {
         e.preventDefault();
@@ -179,7 +193,7 @@ export function PosApp({ initialBootstrap }: PosAppProps) {
     }
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [data]);
+  }, [data, commandOpen]);
 
   const t = TT[lang];
 
@@ -851,99 +865,115 @@ export function PosApp({ initialBootstrap }: PosAppProps) {
         t={t}
         onChangeLang={handleChangeLang}
         onOpenPinSwitch={() => setPinModalOpen(true)}
+        onOpenCommand={() => setCommandOpen(true)}
         onSyncNow={() => void syncPendingOps()}
       />
 
-      <main className="main-area">
-        {view === 'dashboard' ? (
-          <DashboardView
-            orders={data.orders}
-            labelTasks={data.labelTasks}
-            todayIst={data.todayIst}
-            isDesktop={isDesktop}
-            canViewReports={data.user.role === 'owner' || data.user.role === 'manager'}
-            search={dashSearch}
-            searchInputRef={searchInputRef}
-            t={t}
-            onSearchChange={setDashSearch}
-            onOpenOrder={setOpenOrderId}
-            onOpenCustomers={() => setCustomersModalOpen(true)}
-            onOpenReports={() => setReportsModalOpen(true)}
-          />
-        ) : view === 'orders' ? (
-          <OrdersView
-            orders={data.orders}
-            todayIst={data.todayIst}
-            unclaimedReminderDays={data.config.unclaimedReminderDays}
-            isDesktop={isDesktop}
-            openOrderId={openOrderId}
-            shopName={data.shop.name}
-            waTpl={data.config.waTpl}
-            role={data.user.role}
-            t={t}
-            onOpenOrder={setOpenOrderId}
-            onRecordPayment={handleRecordPayment}
-            onMarkUnpaid={handleMarkUnpaid}
-            onToggleDelivered={handleToggleDelivered}
-            onEditOrder={(order) => setEditingOrder(order)}
-            onCancelOrder={handleCancelOrder}
-            onPrintOrder={(order) => setPrintOrder(order)}
-            onNotifyOrder={handleNotifyOrder}
-            onToast={showToast}
-          />
-        ) : view === 'labels' ? (
-          <LabelsView
-            labelTasks={data.labelTasks}
-            services={data.catalog.services}
-            lang={lang}
-            isDesktop={isDesktop}
-            t={t}
-            onToggleLabelItem={handleToggleLabelItem}
-            onSetTaskTagged={handleSetTaskTagged}
-          />
-        ) : view === 'settings' ? (
-          <SettingsView
-            lang={lang}
-            role={data.user.role}
-            shop={data.shop}
-            counter={data.counter}
-            config={data.config}
-            services={data.catalog.services}
-            categories={data.catalog.categories}
-            garments={data.catalog.garments}
-            prices={data.catalog.prices}
-            exportJsonText={exportJsonText}
-            t={t}
-            onChangeLang={handleChangeLang}
-            onUpdatePrice={handleUpdatePrice}
-            onResetDefaultPrices={handleResetDefaultPrices}
-            onSaveSettings={handleSaveSettings}
-            onOpenCatalogManager={() => setCatalogModalOpen(true)}
-            onOpenAuditLog={() => setAuditModalOpen(true)}
-            onRestoreBackup={handleRestoreBackup}
-            onToast={showToast}
-          />
-        ) : (
-          <BillingView
-            lang={lang}
-            isDesktop={isDesktop}
-            shop={data.shop}
-            counter={data.counter}
-            config={data.config}
-            services={data.catalog.services}
-            categories={data.catalog.categories}
-            garments={data.catalog.garments}
-            prices={data.catalog.prices}
-            customers={data.customers}
-            t={t}
-            onGenerateBill={handleGenerateBill}
-            onPrintOrder={(order) => setPrintOrder(order)}
-            onToast={showToast}
-          />
-        )}
-      </main>
+      <div className="workspace-shell">
+        <main className="main-area">
+          {view === 'dashboard' ? (
+            <DashboardView
+              orders={data.orders}
+              labelTasks={data.labelTasks}
+              todayIst={data.todayIst}
+              isDesktop={isDesktop}
+              canViewReports={data.user.role === 'owner' || data.user.role === 'manager'}
+              search={dashSearch}
+              searchInputRef={searchInputRef}
+              t={t}
+              onSearchChange={setDashSearch}
+              onOpenOrder={setOpenOrderId}
+              onOpenCustomers={() => setCustomersModalOpen(true)}
+              onOpenReports={() => setReportsModalOpen(true)}
+            />
+          ) : view === 'orders' ? (
+            <OrdersView
+              orders={data.orders}
+              todayIst={data.todayIst}
+              unclaimedReminderDays={data.config.unclaimedReminderDays}
+              isDesktop={isDesktop}
+              openOrderId={openOrderId}
+              shopName={data.shop.name}
+              waTpl={data.config.waTpl}
+              role={data.user.role}
+              t={t}
+              onOpenOrder={setOpenOrderId}
+              onRecordPayment={handleRecordPayment}
+              onMarkUnpaid={handleMarkUnpaid}
+              onToggleDelivered={handleToggleDelivered}
+              onEditOrder={(order) => setEditingOrder(order)}
+              onCancelOrder={handleCancelOrder}
+              onPrintOrder={(order) => setPrintOrder(order)}
+              onNotifyOrder={handleNotifyOrder}
+              onToast={showToast}
+            />
+          ) : view === 'labels' ? (
+            <LabelsView
+              labelTasks={data.labelTasks}
+              services={data.catalog.services}
+              lang={lang}
+              isDesktop={isDesktop}
+              t={t}
+              onToggleLabelItem={handleToggleLabelItem}
+              onSetTaskTagged={handleSetTaskTagged}
+            />
+          ) : view === 'settings' ? (
+            <SettingsView
+              lang={lang}
+              role={data.user.role}
+              user={data.user}
+              shop={data.shop}
+              counter={data.counter}
+              config={data.config}
+              services={data.catalog.services}
+              categories={data.catalog.categories}
+              garments={data.catalog.garments}
+              prices={data.catalog.prices}
+              exportJsonText={exportJsonText}
+              isDesktop={isDesktop}
+              t={t}
+              onChangeLang={handleChangeLang}
+              onUpdatePrice={handleUpdatePrice}
+              onResetDefaultPrices={handleResetDefaultPrices}
+              onSaveSettings={handleSaveSettings}
+              onOpenCatalogManager={() => setCatalogModalOpen(true)}
+              onOpenAuditLog={() => setAuditModalOpen(true)}
+              onOpenPinSwitch={() => setPinModalOpen(true)}
+              onSignOut={async () => {
+                try {
+                  await fetch('/api/v1/auth/logout', {
+                    method: 'POST',
+                    headers: { 'x-csrf-token': data.csrfToken }
+                  });
+                } finally {
+                  setData(null);
+                }
+              }}
+              onRestoreBackup={handleRestoreBackup}
+              onToast={showToast}
+            />
+          ) : (
+            <BillingView
+              lang={lang}
+              isDesktop={isDesktop}
+              shop={data.shop}
+              counter={data.counter}
+              config={data.config}
+              services={data.catalog.services}
+              categories={data.catalog.categories}
+              garments={data.catalog.garments}
+              prices={data.catalog.prices}
+              customers={data.customers}
+              t={t}
+              onGenerateBill={handleGenerateBill}
+              onPrintOrder={(order) => setPrintOrder(order)}
+              onToast={showToast}
+            />
+          )}
+        </main>
 
-      <BottomNav view={view} pendingTags={pendingTags} t={t} onSelect={setView} />
+        <BottomNav view={view} pendingTags={pendingTags} t={t} onSelect={setView} />
+      </div>
 
       {sharedOpenOrder ? (
         <OrderDetailModal
@@ -1058,6 +1088,22 @@ export function PosApp({ initialBootstrap }: PosAppProps) {
       />
 
       <PrintModal order={printOrder} t={t} onClose={() => setPrintOrder(null)} />
+
+      <CommandPaletteModal
+        open={commandOpen}
+        orders={data.orders}
+        canViewReports={data.user.role === 'owner' || data.user.role === 'manager'}
+        t={t}
+        onClose={() => setCommandOpen(false)}
+        onSelectView={setView}
+        onOpenOrder={(orderId) => {
+          setView('orders');
+          setOpenOrderId(orderId);
+        }}
+        onOpenCustomers={() => setCustomersModalOpen(true)}
+        onOpenReports={() => setReportsModalOpen(true)}
+        onOpenPinSwitch={() => setPinModalOpen(true)}
+      />
 
       <PinSwitchModal
         open={pinModalOpen}

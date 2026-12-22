@@ -16,47 +16,54 @@ export function BottomNav({ view, pendingTags, t, onSelect }: BottomNavProps) {
       <button
         type="button"
         className={view === 'dashboard' ? 'active' : ''}
+        aria-current={view === 'dashboard' ? 'page' : undefined}
         onClick={() => onSelect('dashboard')}
       >
-        <PosIcon name="grid" size={21} />
-        <span>{t.dashboard}</span>
+        <PosIcon name="grid" size={20} />
+        <span className="nav-label">{t.dashboard}</span>
+        <kbd className="nav-kbd">/</kbd>
       </button>
 
       <button
         type="button"
         className={view === 'orders' ? 'active' : ''}
+        aria-current={view === 'orders' ? 'page' : undefined}
         onClick={() => onSelect('orders')}
       >
-        <PosIcon name="box" size={21} />
-        <span>{t.orders}</span>
+        <PosIcon name="box" size={20} />
+        <span className="nav-label">{t.orders}</span>
       </button>
 
       <button
         type="button"
-        className={view === 'billing' ? 'active' : ''}
+        className={`nav-primary-item ${view === 'billing' ? 'active' : ''}`}
+        aria-current={view === 'billing' ? 'page' : undefined}
         onClick={() => onSelect('billing')}
       >
-        <PosIcon name="receipt" size={21} />
-        <span>{t.newBill}</span>
+        <PosIcon name="receipt" size={20} />
+        <span className="nav-label">{t.newBill}</span>
+        <kbd className="nav-kbd">F2</kbd>
       </button>
 
       <button
         type="button"
         className={view === 'labels' ? 'active' : ''}
+        aria-current={view === 'labels' ? 'page' : undefined}
         onClick={() => onSelect('labels')}
       >
-        <PosIcon name="tag" size={21} />
-        <span>{t.labels}</span>
+        <PosIcon name="tag" size={20} />
+        <span className="nav-label">{t.labels}</span>
         {pendingTags > 0 ? <span className="nav-badge">{pendingTags}</span> : null}
       </button>
 
       <button
         type="button"
         className={view === 'settings' ? 'active' : ''}
+        aria-current={view === 'settings' ? 'page' : undefined}
         onClick={() => onSelect('settings')}
       >
-        <PosIcon name="settings" size={21} />
-        <span>{t.settings}</span>
+        <PosIcon name="settings" size={20} />
+        <span className="nav-label">{t.settings}</span>
       </button>
     </nav>
   );

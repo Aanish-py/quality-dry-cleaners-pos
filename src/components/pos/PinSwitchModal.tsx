@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { PosIcon } from '@/components/PosIcons';
 import type { UserDto } from '@/types/pos';
 import type { Translations } from '@/lib/i18n/translations';
 
@@ -79,7 +80,7 @@ export function PinSwitchModal({
         <div className="modal-head">
           <h2>{t.switchPin}</h2>
           <button type="button" className="close-btn" onClick={onClose} aria-label="Close">
-            ✕
+            <PosIcon name="x" size={17} strokeWidth={2.2} />
           </button>
         </div>
 

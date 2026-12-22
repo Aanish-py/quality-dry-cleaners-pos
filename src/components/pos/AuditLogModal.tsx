@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { PosIcon } from '@/components/PosIcons';
 import type { Translations } from '@/lib/i18n/translations';
 
 interface AuditRow {
@@ -54,7 +55,7 @@ export function AuditLogModal({
         <div className="modal-head">
           <h2>{t.auditLogBtn}</h2>
           <button type="button" className="close-btn" onClick={onClose} aria-label="Close">
-            ✕
+            <PosIcon name="x" size={17} strokeWidth={2.2} />
           </button>
         </div>
         <div className="modal-body">

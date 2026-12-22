@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { PosIcon } from '@/components/PosIcons';
 import type { OrderDto } from '@/types/pos';
 import type { Translations } from '@/lib/i18n/translations';
 import { formatInr } from '@/lib/money';
@@ -116,7 +117,7 @@ export function CustomersModal({
             onClick={() => (selected ? setSelected(null) : onClose())}
             aria-label="Close"
           >
-            {selected ? '←' : '✕'}
+            <PosIcon name={selected ? 'arrowLeft' : 'x'} size={17} strokeWidth={2.2} />
           </button>
         </div>
 

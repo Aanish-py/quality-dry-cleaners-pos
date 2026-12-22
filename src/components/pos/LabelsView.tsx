@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { PosIcon } from '@/components/PosIcons';
 import type { LabelItemDto, LabelTaskDto, Lang, ServiceDto } from '@/types/pos';
 import { localizedName, type Translations } from '@/lib/i18n/translations';
 
@@ -93,6 +94,7 @@ export function LabelsView({
                 className={`label-box ${b.tagged ? 'is-tagged' : ''}`}
                 onClick={() => setOpenTaskId(b.id)}
               >
+                <span className="label-box-hole" aria-hidden="true" />
                 <span className="label-box-num">{b.billNumber}</span>
                 <span className="label-box-name">{b.customerName}</span>
                 <div className="tag-mini-row">{summarizePills(b.items)}</div>
@@ -152,11 +154,29 @@ export function LabelsView({
                 onClick={() => setOpenTaskId(null)}
                 aria-label="Close"
               >
-                ✕
+                <PosIcon name="x" size={17} strokeWidth={2.2} />
               </button>
             </div>
 
             <div className="modal-body">
+              {openTask.items.length > 0 ? (
+                <div className="label-progress-wrap">
+                  <div className="label-progress-track">
+                    <div
+                      className="label-progress-fill"
+                      style={{
+                        width: `${Math.round(
+                          (openTask.items.filter((i) => i.checked).length / openTask.items.length) *
+                            100
+                        )}%`
+                      }}
+                    />
+                  </div>
+                  <span className="label-progress-text">
+                    {openTask.items.filter((i) => i.checked).length} / {openTask.items.length}
+                  </span>
+                </div>
+              ) : null}
               {openTask.items.map((it) => {
                 const svc = it.serviceId ? svcById.get(it.serviceId) : null;
                 const svcLabel = svc ? localizedName(svc, lang) : it.serviceCode;
@@ -175,7 +195,9 @@ export function LabelsView({
                       }
                     }}
                   >
-                    <span className="chk-box">{it.checked ? '✓' : ''}</span>
+                    <span className="chk-box">
+                      {it.checked ? <PosIcon name="check" size={15} strokeWidth={2.8} /> : null}
+                    </span>
                     <div style={{ flex: 1 }}>
                       <div
                         style={{

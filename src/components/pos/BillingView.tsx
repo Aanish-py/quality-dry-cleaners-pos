@@ -316,7 +316,7 @@ export function BillingView({
                 <button
                   key={g.id}
                   type="button"
-                  className="garment-tile"
+                  className={`garment-tile ${cnt > 0 ? 'has-qty' : ''}`}
                   onPointerDown={() => {
                     longPressedRef.current = false;
                     pressTimerRef.current = setTimeout(() => {
@@ -356,7 +356,9 @@ export function BillingView({
                   onContextMenu={(e) => e.preventDefault()}
                 >
                   {cnt > 0 ? <span className="garment-badge">{cnt}</span> : null}
-                  <PosIcon name={g.iconKey} size={34} color="#075B61" strokeWidth={1.9} />
+                  <span className="garment-icon-well">
+                    <PosIcon name={g.iconKey} size={27} color="currentColor" strokeWidth={1.9} />
+                  </span>
                   <span className="garment-name">{localizedName(g, lang)}</span>
                   <span className="garment-price">{formatInr(pricePaise)}</span>
                 </button>
@@ -367,9 +369,11 @@ export function BillingView({
           <button
             type="button"
             className="custom-bar-btn"
+            aria-label={t.customItem}
             onClick={() => setCustomModal({ open: true, name: '', rate: '', qty: '1' })}
           >
-            <span>{t.customItem}</span>
+            <PosIcon name="plus" size={16} strokeWidth={2.2} />
+            <span>{t.customItem.replace(/^\+\s*/, '')}</span>
           </button>
         </div>
       </>
@@ -454,10 +458,13 @@ export function BillingView({
             {config.expressPct > 0 ? (
               <button
                 type="button"
-                className={`chip-toggle ${express ? 'on' : ''}`}
+                className={`chip-toggle express-toggle ${express ? 'on' : ''}`}
                 onClick={() => setExpress((v) => !v)}
               >
-                ⚡ {t.express} +{config.expressPct}%
+                <PosIcon name="bolt" size={14} strokeWidth={2.2} />
+                <span>
+                  {t.express} +{config.expressPct}%
+                </span>
               </button>
             ) : (
               <span />
@@ -529,10 +536,13 @@ export function BillingView({
           <div className="tot-row">
             <button
               type="button"
-              className={`chip-toggle ${express ? 'on' : ''}`}
+              className={`chip-toggle express-toggle ${express ? 'on' : ''}`}
               onClick={() => setExpress((v) => !v)}
             >
-              ⚡ {t.express} +{config.expressPct}%
+              <PosIcon name="bolt" size={14} strokeWidth={2.2} />
+              <span>
+                {t.express} +{config.expressPct}%
+              </span>
             </button>
             <span className="tv">{formatInr(totals.expressSurchargePaise)}</span>
           </div>
@@ -584,23 +594,23 @@ export function BillingView({
 
   function renderFooter(compact: boolean) {
     const clearDisabled = totals.totalQty === 0 && !custName && !custPhone;
+    const advPaisePreview = rupeesToPaise(Number(advanceRupeesStr || 0));
+    const balPreview = Math.max(0, totals.totalPaise - advPaisePreview);
     return (
       <>
         {compact ? renderAdjustments(true) : null}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <span style={{ fontSize: 15, fontWeight: 600, color: 'var(--muted)' }}>
-            {t.total} ({totals.totalQty} {t.items})
-          </span>
-          <span
-            style={{
-              fontSize: 26,
-              fontWeight: 700,
-              fontVariantNumeric: 'tabular-nums',
-              color: 'var(--navy)'
-            }}
-          >
-            {formatInr(totals.totalPaise)}
-          </span>
+        <div className="bill-total-banner">
+          <div>
+            <span className="bill-total-label">
+              {t.total} ({totals.totalQty} {t.items})
+            </span>
+            {advPaisePreview > 0 && totals.totalPaise > 0 ? (
+              <div className="bill-balance-sub">
+                {t.balanceDue}: {formatInr(balPreview)}
+              </div>
+            ) : null}
+          </div>
+          <span className="bill-total-value">{formatInr(totals.totalPaise)}</span>
         </div>
         <div>
           <div
@@ -679,8 +689,13 @@ export function BillingView({
           <div className="view-pad">{renderPicker()}</div>
           <aside className="desk-bill" aria-label="Current bill">
             <div className="desk-bill-head">
-              <div className="desk-bill-title">
-                {t.billNo} {nextBillNo}
+              <div className="desk-bill-title-row">
+                <div className="desk-bill-title">
+                  {t.billNo} {nextBillNo}
+                </div>
+                <span className="bill-count-pill">
+                  {totals.totalQty} {t.items}
+                </span>
               </div>
               <div className="cust-ac-wrap">
                 <div className="row-2">
@@ -726,8 +741,15 @@ export function BillingView({
                           setShowCustAc(false);
                         }}
                       >
-                        <strong>{c.name}</strong>
-                        <span style={{ color: 'var(--muted)' }}>{c.phone}</span>
+                        <span className="cust-ac-main">
+                          <span className="cust-ac-avatar">
+                            {c.name.trim().charAt(0).toUpperCase() || '?'}
+                          </span>
+                          <strong>{c.name}</strong>
+                        </span>
+                        <span style={{ color: 'var(--muted)', fontVariantNumeric: 'tabular-nums' }}>
+                          {c.phone}
+                        </span>
                       </button>
                     ))}
                   </div>
@@ -785,8 +807,15 @@ export function BillingView({
                         setShowCustAc(false);
                       }}
                     >
-                      <strong>{c.name}</strong>
-                      <span style={{ color: 'var(--muted)' }}>{c.phone}</span>
+                      <span className="cust-ac-main">
+                        <span className="cust-ac-avatar">
+                          {c.name.trim().charAt(0).toUpperCase() || '?'}
+                        </span>
+                        <strong>{c.name}</strong>
+                      </span>
+                      <span style={{ color: 'var(--muted)', fontVariantNumeric: 'tabular-nums' }}>
+                        {c.phone}
+                      </span>
                     </button>
                   ))}
                 </div>
@@ -867,6 +896,7 @@ export function BillingView({
               </div>
               <button
                 type="button"
+                id="close-bill-sheet"
                 className="close-btn"
                 aria-label="Close"
                 onClick={() => {
@@ -874,7 +904,7 @@ export function BillingView({
                   setSheetExpanded(false);
                 }}
               >
-                ✕
+                <PosIcon name="x" size={17} strokeWidth={2.2} />
               </button>
             </div>
             <div className="sheet-body">
@@ -905,9 +935,10 @@ export function BillingView({
               <button
                 type="button"
                 className="close-btn"
+                aria-label="Close"
                 onClick={() => setQtyModal((s) => ({ ...s, open: false }))}
               >
-                ✕
+                <PosIcon name="x" size={17} strokeWidth={2.2} />
               </button>
             </div>
             <div className="modal-body">
@@ -1053,9 +1084,10 @@ export function BillingView({
               <button
                 type="button"
                 className="close-btn"
+                aria-label="Close"
                 onClick={() => setCustomModal((s) => ({ ...s, open: false }))}
               >
-                ✕
+                <PosIcon name="x" size={17} strokeWidth={2.2} />
               </button>
             </div>
             <div className="modal-body">
@@ -1142,12 +1174,13 @@ export function BillingView({
               <button
                 type="button"
                 className="close-btn"
+                aria-label="Close"
                 onClick={() => {
                   setReceiptOrder(null);
                   resetDraft();
                 }}
               >
-                ✕
+                <PosIcon name="x" size={17} strokeWidth={2.2} />
               </button>
             </div>
             <div className="modal-body">

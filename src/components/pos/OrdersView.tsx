@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { PosIcon } from '@/components/PosIcons';
 import type { OrderDto, PaymentMode, UserRole } from '@/types/pos';
 import type { Translations } from '@/lib/i18n/translations';
 import { formatInr, paiseToRupeesNumber, rupeesToPaise } from '@/lib/money';
@@ -77,19 +78,7 @@ export function OrdersView({
   return (
     <div className="view">
       <div className="view-pad">
-        <div
-          className="seg-toggle"
-          style={
-            overdueOrders.length > 0 || cancelledOrders.length > 0
-              ? {
-                  gridTemplateColumns: `1fr 1fr${overdueOrders.length > 0 ? ' auto' : ''}${
-                    cancelledOrders.length > 0 ? ' auto' : ''
-                  }`
-                }
-              : undefined
-          }
-          role="tablist"
-        >
+        <div className="seg-toggle seg-orders" role="tablist">
           <button
             type="button"
             role="tab"
@@ -152,25 +141,37 @@ export function OrdersView({
               const isHist = o.status === 'delivered';
               const isCancelled = o.status === 'cancelled';
               const isOverdue = !isHist && !isCancelled && o.dueDate < todayIst;
+              const pcs = o.lines.reduce((sum, l) => sum + l.qty, 0);
               return (
                 <button
                   key={o.id}
                   type="button"
-                  className={`order-tile ${isHist ? 'is-hist' : ''} ${isCancelled ? 'is-cancelled' : ''}`}
+                  className={`order-tile ${isHist ? 'is-hist' : ''} ${isCancelled ? 'is-cancelled' : ''} ${isOverdue ? 'is-overdue' : ''}`}
                   onClick={() => onOpenOrder(o.id)}
                 >
-                  <span className="order-tile-num">{o.billNumber}</span>
+                  <div className="order-tile-top">
+                    <span className="order-tile-num">{o.billNumber}</span>
+                    {pcs > 0 ? (
+                      <span className="order-tile-pcs">
+                        {pcs} {pcs === 1 && t.items === 'items' ? 'item' : t.items}
+                      </span>
+                    ) : null}
+                  </div>
                   <span className="order-tile-name">{o.customerName}</span>
-                  <span className={`order-tile-amt ${o.paymentStatus !== 'paid' ? 'unpaid' : ''}`}>
-                    {formatInr(o.totalPaise)}
-                  </span>
-                  <span
-                    className={`order-tile-due ${
-                      isCancelled ? 'cancelled' : isHist ? 'done' : isOverdue ? 'overdue' : ''
-                    }`}
-                  >
-                    {isCancelled ? t.cancelled : isHist ? t.delivered : o.dueNice}
-                  </span>
+                  <div className="order-tile-foot">
+                    <span
+                      className={`order-tile-amt ${o.paymentStatus !== 'paid' ? 'unpaid' : ''}`}
+                    >
+                      {formatInr(o.totalPaise)}
+                    </span>
+                    <span
+                      className={`order-tile-due ${
+                        isCancelled ? 'cancelled' : isHist ? 'done' : isOverdue ? 'overdue' : ''
+                      }`}
+                    >
+                      {isCancelled ? t.cancelled : isHist ? t.delivered : o.dueNice}
+                    </span>
+                  </div>
                 </button>
               );
             })
@@ -333,7 +334,7 @@ export function OrderDetailModal({
             {isCancelled ? ` (${t.cancelled})` : ''}
           </h2>
           <button type="button" className="close-btn" onClick={onClose} aria-label="Close">
-            ✕
+            <PosIcon name="x" size={17} strokeWidth={2.2} />
           </button>
         </div>
 
@@ -498,7 +499,8 @@ export function OrderDetailModal({
                 style={{ height: 48 }}
                 onClick={onPrint}
               >
-                {t.printBtn}
+                <PosIcon name="printer" size={17} strokeWidth={2} />
+                <span>{t.printBtn}</span>
               </button>
             </div>
             <div className="row-2">

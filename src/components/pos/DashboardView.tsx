@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { PosIcon } from '@/components/PosIcons';
 import type { LabelTaskDto, OrderDto } from '@/types/pos';
 import type { Translations } from '@/lib/i18n/translations';
 import { formatInr } from '@/lib/money';
@@ -67,53 +68,89 @@ export function DashboardView({
     <div className="view">
       <div className="view-pad">
         <div className="stats-grid">
-          <div className="stat-card">
+          <div className="stat-card stat-card-teal">
+            <div className="stat-head">
+              <span className="stat-lbl">{t.todaySales}</span>
+              <span className="stat-icon">
+                <PosIcon name="wallet" size={16} color="var(--accent)" />
+              </span>
+            </div>
             <div className="stat-val">{formatInr(todayTotalPaise)}</div>
-            <div className="stat-lbl">{t.todaySales}</div>
           </div>
+
           <div className="stat-card">
+            <div className="stat-head">
+              <span className="stat-lbl">{t.totalOrders}</span>
+              <span className="stat-icon">
+                <PosIcon name="receipt" size={16} color="var(--navy)" />
+              </span>
+            </div>
             <div className="stat-val">{activeOrders.length}</div>
-            <div className="stat-lbl">{t.totalOrders}</div>
           </div>
+
           <div className="stat-card">
+            <div className="stat-head">
+              <span className="stat-lbl">{t.pendingTags}</span>
+              <span className="stat-icon">
+                <PosIcon name="tag" size={16} color={pendingTags ? 'var(--red)' : 'var(--green)'} />
+              </span>
+            </div>
             <div
               className="stat-val"
               style={{ color: pendingTags ? 'var(--red)' : 'var(--green)' }}
             >
               {pendingTags}
             </div>
-            <div className="stat-lbl">{t.pendingTags}</div>
           </div>
-          <div className="stat-card stat-unpaid">
+
+          <div className="stat-card stat-card-unpaid">
+            <div className="stat-head">
+              <span className="stat-lbl">{t.unpaidAmt}</span>
+              <span className="stat-icon">
+                <PosIcon
+                  name="clock"
+                  size={16}
+                  color={unpaidTotalPaise ? 'var(--amber)' : 'var(--green)'}
+                />
+              </span>
+            </div>
             <div
               className="stat-val"
               style={{ color: unpaidTotalPaise ? 'var(--amber)' : 'var(--green)' }}
             >
               {formatInr(unpaidTotalPaise)}
             </div>
-            <div className="stat-lbl">{t.unpaidAmt}</div>
           </div>
         </div>
 
         <div className="dash-toolbar">
-          <input
-            ref={searchInputRef}
-            id="dash-search"
-            className="search-inp"
-            type="search"
-            placeholder={t.searchPh}
-            aria-label={t.searchPh}
-            value={search}
-            onChange={(e) => onSearchChange(e.target.value)}
-          />
-          <button type="button" className="mini-pill-btn" onClick={onOpenCustomers}>
-            {t.customersBtn}
-          </button>
-          {canViewReports ? (
-            <button type="button" className="mini-pill-btn" onClick={onOpenReports}>
-              {t.reportsBtn}
+          <div className="search-wrap">
+            <span className="search-icon" aria-hidden="true">
+              <PosIcon name="search" size={17} />
+            </span>
+            <input
+              ref={searchInputRef}
+              id="dash-search"
+              className="search-inp"
+              type="search"
+              placeholder={t.searchPh}
+              aria-label={t.searchPh}
+              value={search}
+              onChange={(e) => onSearchChange(e.target.value)}
+            />
+          </div>
+          <div className="dash-toolbar-actions">
+            <button type="button" className="mini-pill-btn" onClick={onOpenCustomers}>
+              <PosIcon name="users" size={16} />
+              <span>{t.customersBtn}</span>
             </button>
-          ) : null}
+            {canViewReports ? (
+              <button type="button" className="mini-pill-btn" onClick={onOpenReports}>
+                <PosIcon name="chart" size={16} />
+                <span>{t.reportsBtn}</span>
+              </button>
+            ) : null}
+          </div>
         </div>
 
         <div className="dash-list">
@@ -133,7 +170,7 @@ export function DashboardView({
                 <button
                   key={o.id}
                   type="button"
-                  className="dash-row"
+                  className={`dash-row ${isOverdue ? 'is-overdue' : isHist ? 'is-hist' : ''}`}
                   onClick={() => onOpenOrder(o.id)}
                 >
                   <span className="dash-token">{o.billNumber}</span>

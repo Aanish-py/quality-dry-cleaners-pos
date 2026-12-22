@@ -1,4 +1,4 @@
-const CACHE_NAME = 'qdc-pos-shell-v1';
+const CACHE_NAME = 'qdc-pos-shell-v2';
 const APP_SHELL_URLS = ['/', '/manifest.webmanifest', '/icons/icon.svg'];
 
 self.addEventListener('install', (event) => {
@@ -49,24 +49,23 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static Next.js assets & icons: cache-first, populate on fetch
+  // Static Next.js assets & icons: network-first in dev/local so code changes load immediately,
+  // falling back to cache offline.
   if (
     url.pathname.startsWith('/_next/static/') ||
     url.pathname.startsWith('/icons/') ||
     url.pathname === '/manifest.webmanifest'
   ) {
     event.respondWith(
-      caches.match(request).then(
-        (cached) =>
-          cached ||
-          fetch(request).then((res) => {
-            if (res.ok) {
-              const copy = res.clone();
-              caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-            }
-            return res;
-          })
-      )
+      fetch(request)
+        .then((res) => {
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(request).then((cached) => cached || Response.error()))
     );
   }
 });

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { PosIcon } from '@/components/PosIcons';
 import type { Translations } from '@/lib/i18n/translations';
 import { formatInr, paiseToRupeesNumber } from '@/lib/money';
 
@@ -120,7 +121,7 @@ export function ReportsModal({
         <div className="modal-head">
           <h2>{t.reportsBtn}</h2>
           <button type="button" className="close-btn" onClick={onClose} aria-label="Close">
-            ✕
+            <PosIcon name="x" size={17} strokeWidth={2.2} />
           </button>
         </div>
 
@@ -217,14 +218,25 @@ export function ReportsModal({
                   <div className="lbl" style={{ margin: 0 }}>
                     {t.byServiceLbl}
                   </div>
-                  {report.byService.map((s) => (
-                    <div key={s.serviceCode} className="pay-history-row" style={{ fontSize: 13 }}>
-                      <span>
-                        {s.serviceName} ({s.itemQty})
-                      </span>
-                      <strong>{formatInr(s.revenuePaise)}</strong>
-                    </div>
-                  ))}
+                  {(() => {
+                    const maxRev = Math.max(1, ...report.byService.map((s) => s.revenuePaise));
+                    return report.byService.map((s) => (
+                      <div key={s.serviceCode}>
+                        <div className="pay-history-row" style={{ fontSize: 13 }}>
+                          <span>
+                            {s.serviceName} ({s.itemQty})
+                          </span>
+                          <strong>{formatInr(s.revenuePaise)}</strong>
+                        </div>
+                        <div className="report-bar-track">
+                          <div
+                            className="report-bar-fill"
+                            style={{ width: `${Math.round((s.revenuePaise / maxRev) * 100)}%` }}
+                          />
+                        </div>
+                      </div>
+                    ));
+                  })()}
                 </div>
               ) : null}
 
