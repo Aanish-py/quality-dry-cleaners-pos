@@ -12,15 +12,14 @@ import type {
   PosConfigDto,
   PriceDto,
   ServiceDto,
-  ShopDto
+  ShopDto,
+  UserRole
 } from '@/types/pos';
-import { localizedName, TT, type Translations } from '@/lib/i18n/translations';
+import { localizedName, type Translations } from '@/lib/i18n/translations';
 import { calculateBillTotals, formatInr, paiseToRupeesNumber, rupeesToPaise } from '@/lib/money';
 import { addDaysIst, formatNiceIstDate } from '@/lib/dates';
 import { isValidIndianPhone, normalizeIndianPhone } from '@/lib/validation/common';
-import { ReceiptBox } from './ReceiptBox';
-import { buildBillShareText, buildWaMeUrl } from '@/lib/whatsapp/adapter';
-import { handleReceiptPhotoAction } from '@/lib/receipt-image';
+import { OrderDetailModal } from './OrdersView';
 
 interface BillingViewProps {
   lang: Lang;
@@ -33,6 +32,8 @@ interface BillingViewProps {
   garments: GarmentDto[];
   prices: PriceDto[];
   customers: CustomerDto[];
+  orders: OrderDto[];
+  role: UserRole;
   t: Translations;
   onGenerateBill: (payload: {
     custName: string;
@@ -44,7 +45,11 @@ interface BillingViewProps {
     advancePayment?: { mode: PaymentMode; amountPaise: number };
     lines: DraftLine[];
   }) => Promise<OrderDto | null>;
-  onPrintOrder: (order: OrderDto) => void;
+  onRecordPayment: (orderId: string, mode: PaymentMode, amountPaise: number) => Promise<void>;
+  onMarkUnpaid: (orderId: string) => Promise<void>;
+  onToggleDelivered: (orderId: string, nextStatus: 'received' | 'delivered') => Promise<void>;
+  onEditOrder: (order: OrderDto) => void;
+  onCancelOrder: (orderId: string, reason: string) => Promise<void>;
   onToast: (msg: string) => void;
 }
 
@@ -59,9 +64,15 @@ export function BillingView({
   garments,
   prices,
   customers,
+  orders,
+  role,
   t,
   onGenerateBill,
-  onPrintOrder,
+  onRecordPayment,
+  onMarkUnpaid,
+  onToggleDelivered,
+  onEditOrder,
+  onCancelOrder,
   onToast
 }: BillingViewProps) {
   const visibleServices = useMemo(() => services.filter((s) => !s.isHidden), [services]);
@@ -93,7 +104,7 @@ export function BillingView({
   const [sheetExpanded, setSheetExpanded] = useState(false);
   const [receiptOrder, setReceiptOrder] = useState<OrderDto | null>(null);
   const [generating, setGenerating] = useState(false);
-  const [photoBusy, setPhotoBusy] = useState(false);
+  const [receiptBusy, setReceiptBusy] = useState(false);
 
   // Long-press Qty+Rate modal
   const [qtyModal, setQtyModal] = useState<{
@@ -1259,111 +1270,65 @@ export function BillingView({
         </div>
       ) : null}
 
-      {/* Generated bill receipt modal */}
-      {receiptOrder ? (
-        <div
-          className="modal-backdrop"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) {
-              setReceiptOrder(null);
-              resetDraft();
-            }
-          }}
-        >
-          <div className="modal-box" role="dialog" aria-modal="true">
-            <div className="modal-head">
-              <h2>{t.billCreated}</h2>
-              <button
-                type="button"
-                className="close-btn"
-                aria-label="Close"
-                onClick={() => {
+      {/* Generated bill popup using new CustomerBill + BillPopup design */}
+      {receiptOrder
+        ? (() => {
+            const liveOrder = orders.find((o) => o.id === receiptOrder.id) ?? receiptOrder;
+            return (
+              <OrderDetailModal
+                order={liveOrder}
+                shop={shop}
+                shopName={shop.name}
+                role={role}
+                busy={receiptBusy}
+                t={t}
+                onClose={() => {
                   setReceiptOrder(null);
                   resetDraft();
                 }}
-              >
-                <PosIcon name="x" size={17} strokeWidth={2.2} />
-              </button>
-            </div>
-            <div className="modal-body">
-              <ReceiptBox order={receiptOrder} t={TT.en} />
-            </div>
-            <div className="modal-foot">
-              {(() => {
-                const shareText = buildBillShareText(receiptOrder, TT.en);
-                const waUrl = buildWaMeUrl(receiptOrder.customerPhone, shareText);
-                const mailUrl = `mailto:?subject=${encodeURIComponent(
-                  `${receiptOrder.shopSnap.name} Bill ${receiptOrder.billNumber}`
-                )}&body=${encodeURIComponent(shareText)}`;
-                return (
-                  <>
-                    <div className="row-2">
-                      <button
-                        type="button"
-                        className="btn-wa"
-                        disabled={photoBusy}
-                        onClick={async () => {
-                          setPhotoBusy(true);
-                          await handleReceiptPhotoAction('share', receiptOrder, TT.en, onToast);
-                          setPhotoBusy(false);
-                        }}
-                      >
-                        {t.sendBillPhoto}
-                      </button>
-                      <button
-                        type="button"
-                        className="btn-outline"
-                        style={{ height: 48 }}
-                        onClick={() => onPrintOrder(receiptOrder)}
-                      >
-                        {t.printBtn}
-                      </button>
-                    </div>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 }}>
-                      <a
-                        className="btn-outline"
-                        style={{ height: 42, fontSize: 13 }}
-                        href={waUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {t.waText}
-                      </a>
-                      <button
-                        type="button"
-                        className="btn-outline"
-                        style={{ height: 42, fontSize: 13 }}
-                        disabled={photoBusy}
-                        onClick={async () => {
-                          setPhotoBusy(true);
-                          await handleReceiptPhotoAction('download', receiptOrder, TT.en, onToast);
-                          setPhotoBusy(false);
-                        }}
-                      >
-                        {t.savePhoto}
-                      </button>
-                      <a className="btn-email" style={{ height: 42, fontSize: 13 }} href={mailUrl}>
-                        {t.email}
-                      </a>
-                    </div>
-                  </>
-                );
-              })()}
-              <button
-                type="button"
-                className="btn-primary"
-                style={{ width: '100%' }}
-                onClick={() => {
-                  setReceiptOrder(null);
-                  resetDraft();
+                onRecordPayment={async (mode, amountPaise) => {
+                  setReceiptBusy(true);
+                  try {
+                    await onRecordPayment(liveOrder.id, mode, amountPaise);
+                  } finally {
+                    setReceiptBusy(false);
+                  }
                 }}
-              >
-                {t.startNew}
-              </button>
-            </div>
-          </div>
-        </div>
-      ) : null}
+                onMarkUnpaid={async () => {
+                  setReceiptBusy(true);
+                  try {
+                    await onMarkUnpaid(liveOrder.id);
+                  } finally {
+                    setReceiptBusy(false);
+                  }
+                }}
+                onToggleDelivered={async () => {
+                  setReceiptBusy(true);
+                  try {
+                    const next = liveOrder.status === 'delivered' ? 'received' : 'delivered';
+                    await onToggleDelivered(liveOrder.id, next);
+                    setReceiptOrder(null);
+                    resetDraft();
+                  } finally {
+                    setReceiptBusy(false);
+                  }
+                }}
+                onEdit={() => onEditOrder(liveOrder)}
+                onToast={onToast}
+                onCancel={async (reason) => {
+                  setReceiptBusy(true);
+                  try {
+                    await onCancelOrder(liveOrder.id, reason);
+                    setReceiptOrder(null);
+                    resetDraft();
+                  } finally {
+                    setReceiptBusy(false);
+                  }
+                }}
+              />
+            );
+          })()
+        : null}
     </>
   );
 }

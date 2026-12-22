@@ -23,7 +23,6 @@ import { CustomersModal } from './CustomersModal';
 import { EditBillModal } from './EditBillModal';
 import { CatalogManagerModal } from './CatalogManagerModal';
 import { AuditLogModal } from './AuditLogModal';
-import { PrintModal } from './PrintModal';
 import { ReportsModal } from './ReportsModal';
 import { CommandPaletteModal } from './CommandPaletteModal';
 import {
@@ -57,7 +56,6 @@ export function PosApp({ initialBootstrap }: PosAppProps) {
   const [catalogModalOpen, setCatalogModalOpen] = useState(false);
   const [auditModalOpen, setAuditModalOpen] = useState(false);
   const [reportsModalOpen, setReportsModalOpen] = useState(false);
-  const [printOrder, setPrintOrder] = useState<OrderDto | null>(null);
   const [commandOpen, setCommandOpen] = useState(false);
   const [hydrating, setHydrating] = useState(false);
 
@@ -955,7 +953,7 @@ export function PosApp({ initialBootstrap }: PosAppProps) {
                 onToggleDelivered={handleToggleDelivered}
                 onEditOrder={(order) => setEditingOrder(order)}
                 onCancelOrder={handleCancelOrder}
-                onPrintOrder={(order) => setPrintOrder(order)}
+                onPrintOrder={() => {}}
                 onNotifyOrder={handleNotifyOrder}
                 onToast={showToast}
               />
@@ -1018,9 +1016,15 @@ export function PosApp({ initialBootstrap }: PosAppProps) {
                 garments={data.catalog.garments}
                 prices={data.catalog.prices}
                 customers={data.customers}
+                orders={data.orders}
+                role={data.user.role}
                 t={t}
                 onGenerateBill={handleGenerateBill}
-                onPrintOrder={(order) => setPrintOrder(order)}
+                onRecordPayment={handleRecordPayment}
+                onMarkUnpaid={handleMarkUnpaid}
+                onToggleDelivered={handleToggleDelivered}
+                onEditOrder={(order) => setEditingOrder(order)}
+                onCancelOrder={handleCancelOrder}
                 onToast={showToast}
               />
             )}
@@ -1141,8 +1145,6 @@ export function PosApp({ initialBootstrap }: PosAppProps) {
         t={t}
         onClose={() => setReportsModalOpen(false)}
       />
-
-      <PrintModal order={printOrder} t={t} onClose={() => setPrintOrder(null)} />
 
       <CommandPaletteModal
         open={commandOpen}
