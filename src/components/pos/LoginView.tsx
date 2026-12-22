@@ -8,7 +8,7 @@ interface LoginViewProps {
 }
 
 export function LoginView({ onLoggedIn }: LoginViewProps) {
-  const [email, setEmail] = useState('owner@qualitydrycleaners.in');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
