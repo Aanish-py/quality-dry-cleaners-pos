@@ -1,35 +1,38 @@
 # Deployment Guide
 
-You can deploy **Quality Dry Cleaners POS** to **Koyeb + Neon** (free Docker + managed Postgres), **Vercel + Neon** (serverless), or **any Linux VPS** (Docker Compose + reverse proxy with HTTPS).
+You can deploy **Quality Dry Cleaners POS** to **Cloudflare Workers + Neon** (recommended ₹0 commercial setup via `@opennextjs/cloudflare`), **Vercel + Neon** (serverless), or **any Linux VPS** (Docker Compose + reverse proxy with HTTPS).
 
 ---
 
-## Option A: Koyeb Free + Neon (Recommended ₹0 Commercial Setup)
+## Option A: Cloudflare Workers + Neon (Recommended ₹0 Commercial Setup)
 
 ### 1. Provision PostgreSQL on Neon
-1. Create a Neon project at [neon.tech](https://neon.tech) in **Mumbai (`ap-south-1`)**.
-2. Copy the pooled connection string (`DATABASE_URL`, with `?sslmode=require`).
+1. Link or create a Neon project (`neon init` or [neon.tech](https://neon.tech)).
+2. Push schema and seed data once:
+   ```bash
+   npx prisma migrate deploy
+   npm run db:seed
+   ```
+   Immediately sign in and change the seeded Owner/Manager/Staff passwords and PINs.
 
-### 2. Push Schema & Initial Seed to Neon
-Run once from your local machine pointing `DATABASE_URL` at Neon:
-```bash
-npx prisma migrate deploy
-npm run db:seed
-```
-Immediately sign in and change the seeded Owner/Manager/Staff passwords and PINs.
-
-### 3. Deploy the App Container to Koyeb
-1. Push this repository to GitHub.
-2. In [app.koyeb.com](https://app.koyeb.com), create a **Web Service** from your GitHub repo:
-   - **Builder**: **Dockerfile** (uses root `Dockerfile`, port `3000`)
-   - **Instance**: Free (`0.1 vCPU / 512 MB RAM`)
-   - **Health check**: Keep **TCP check on port `3000`** (avoids polling `/api/v1/health` and waking Neon unnecessarily)
-   - **Environment Variables**:
+### 2. Configure Secrets & Deploy via Wrangler or Cloudflare Git Integration
+1. **Option 1 — Git Deploy on Cloudflare Dashboard**:
+   - In Cloudflare Dashboard → **Workers & Pages → Create → Workers → Connect to Git** → select your GitHub repo.
+   - **Build command**: `npx prisma generate && npm run cf:build`
+   - **Deploy command**: `npx wrangler deploy`
+   - Add **Secrets / Variables** in Worker Settings:
      - `DATABASE_URL`: your Neon pooled connection string (`?sslmode=require`)
      - `SESSION_SECRET`: 64-char hex secret (`openssl rand -hex 32`)
-     - `NEXT_PUBLIC_APP_URL`: `https://<your-app>.koyeb.app`
-     - *(Optional)* `WHATSAPP_CLOUD_TOKEN` and `WHATSAPP_PHONE_NUMBER_ID`
-3. Once live, verify `https://<your-app>.koyeb.app/api/v1/health` returns `{"ok":true}`.
+     - `NEXT_PUBLIC_APP_URL`: `https://quality-dry-cleaners-pos.<your-subdomain>.workers.dev`
+2. **Option 2 — Direct CLI Deploy**:
+   ```bash
+   npx wrangler login
+   npx wrangler secret put DATABASE_URL
+   npx wrangler secret put SESSION_SECRET
+   npx prisma generate
+   npm run cf:deploy
+   ```
+3. Once live, verify `https://<your-worker-url>/api/v1/health` returns `{"ok":true}`.
 
 ---
 

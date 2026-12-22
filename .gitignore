@@ -8,8 +8,12 @@ test-results
 .env
 .env.local
 .env.*.local
+.dev.vars
+.dev.vars.*
 backups
 *.log
 next-env.d.ts
 tsconfig.tsbuildinfo
 .neon
+.open-next
+.wrangler

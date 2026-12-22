@@ -23,52 +23,56 @@ async function main() {
     }
   });
 
-  // Seed demo Owner, Manager, and Staff accounts
-  const ownerPass = await hashPassword('Owner@1234');
-  const ownerPin = await hashPin('1111');
-  const managerPass = await hashPassword('Manager@1234');
-  const managerPin = await hashPin('3333');
-  const staffPass = await hashPassword('Staff@1234');
-  const staffPin = await hashPin('2222');
-
-  const owner = await prisma.user.upsert({
-    where: { shopId_email: { shopId: shop.id, email: 'owner@qualitydrycleaners.in' } },
-    update: {},
-    create: {
-      shopId: shop.id,
-      name: 'Rajesh Kulkarni (Owner)',
+  // Seed demo Owner, Manager, and Staff accounts (and upgrade legacy bcrypt demo hashes to PBKDF2)
+  const demoUsers = [
+    {
       email: 'owner@qualitydrycleaners.in',
-      passwordHash: ownerPass,
-      pinHash: ownerPin,
-      role: 'owner'
-    }
-  });
-
-  await prisma.user.upsert({
-    where: { shopId_email: { shopId: shop.id, email: 'manager@qualitydrycleaners.in' } },
-    update: {},
-    create: {
-      shopId: shop.id,
-      name: 'Priya Joshi (Manager)',
+      name: 'Rajesh Kulkarni (Owner)',
+      role: 'owner' as const,
+      passwordHash: await hashPassword('Owner@1234'),
+      pinHash: await hashPin('1111')
+    },
+    {
       email: 'manager@qualitydrycleaners.in',
-      passwordHash: managerPass,
-      pinHash: managerPin,
-      role: 'manager'
-    }
-  });
-
-  await prisma.user.upsert({
-    where: { shopId_email: { shopId: shop.id, email: 'staff@qualitydrycleaners.in' } },
-    update: {},
-    create: {
-      shopId: shop.id,
-      name: 'Counter Staff',
+      name: 'Priya Joshi (Manager)',
+      role: 'manager' as const,
+      passwordHash: await hashPassword('Manager@1234'),
+      pinHash: await hashPin('3333')
+    },
+    {
       email: 'staff@qualitydrycleaners.in',
-      passwordHash: staffPass,
-      pinHash: staffPin,
-      role: 'staff'
+      name: 'Counter Staff',
+      role: 'staff' as const,
+      passwordHash: await hashPassword('Staff@1234'),
+      pinHash: await hashPin('2222')
     }
-  });
+  ];
+
+  let owner: { id: string } | null = null;
+  for (const u of demoUsers) {
+    const existing = await prisma.user.findUnique({
+      where: { shopId_email: { shopId: shop.id, email: u.email } }
+    });
+    const record = existing
+      ? !existing.passwordHash.startsWith('pbkdf2_sha256$')
+        ? await prisma.user.update({
+            where: { id: existing.id },
+            data: { passwordHash: u.passwordHash, pinHash: u.pinHash }
+          })
+        : existing
+      : await prisma.user.create({
+          data: {
+            shopId: shop.id,
+            name: u.name,
+            email: u.email,
+            passwordHash: u.passwordHash,
+            pinHash: u.pinHash,
+            role: u.role
+          }
+        });
+    if (u.role === 'owner') owner = record;
+  }
+  if (!owner) throw new Error('Owner seed failed');
 
   // Services
   const serviceMap = new Map<string, string>();
