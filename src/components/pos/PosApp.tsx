@@ -889,6 +889,7 @@ export function PosApp({ initialBootstrap }: PosAppProps) {
             onCancelOrder={handleCancelOrder}
             onPrintOrder={(order) => setPrintOrder(order)}
             onNotifyOrder={handleNotifyOrder}
+            onToast={showToast}
           />
         ) : view === 'labels' ? (
           <LabelsView

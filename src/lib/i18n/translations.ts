@@ -24,6 +24,12 @@ export interface Translations {
   postpaidNote: string;
   billCreated: string;
   whatsapp: string;
+  sendBillPhoto: string;
+  savePhoto: string;
+  waText: string;
+  photoCopiedPaste: string;
+  photoSavedAttach: string;
+  photoSaved: string;
   email: string;
   startNew: string;
   untagged: string;
@@ -177,6 +183,12 @@ export const TT: Record<Lang, Translations> = {
     postpaidNote: 'Payment on delivery (Postpaid)',
     billCreated: 'Bill created!',
     whatsapp: 'WhatsApp',
+    sendBillPhoto: 'Send bill photo',
+    savePhoto: 'Save photo',
+    waText: 'WA text',
+    photoCopiedPaste: 'Bill photo copied! Paste (Ctrl+V) in WhatsApp',
+    photoSavedAttach: 'Bill photo saved! Attach it in WhatsApp',
+    photoSaved: 'Bill photo saved!',
     email: 'Email',
     startNew: 'New bill',
     untagged: 'Untagged',
@@ -328,6 +340,12 @@ export const TT: Record<Lang, Translations> = {
     postpaidNote: 'डिलिव्हरीवर पैसे (पोस्टपेड)',
     billCreated: 'बिल तयार!',
     whatsapp: 'WhatsApp',
+    sendBillPhoto: 'बिलाचा फोटो पाठवा',
+    savePhoto: 'फोटो सेव',
+    waText: 'WA मेसेज',
+    photoCopiedPaste: 'बिलाचा फोटो कॉपी झाला! WhatsApp मध्ये पेस्ट (Ctrl+V) करा',
+    photoSavedAttach: 'बिलाचा फोटो सेव झाला! WhatsApp मध्ये जोडून पाठवा',
+    photoSaved: 'बिलाचा फोटो सेव झाला!',
     email: 'Email',
     startNew: 'नवीन बिल',
     untagged: 'बाकी',
@@ -479,6 +497,12 @@ export const TT: Record<Lang, Translations> = {
     postpaidNote: 'डिलीवरी पर भुगतान (पोस्टपेड)',
     billCreated: 'बिल बन गया!',
     whatsapp: 'WhatsApp',
+    sendBillPhoto: 'बिल की फ़ोटो भेजें',
+    savePhoto: 'फ़ोटो सेव',
+    waText: 'WA संदेश',
+    photoCopiedPaste: 'बिल फ़ोटो कॉपी हो गई! WhatsApp में पेस्ट (Ctrl+V) करें',
+    photoSavedAttach: 'बिल फ़ोटो सेव हो गई! WhatsApp में जोड़कर भेजें',
+    photoSaved: 'बिल फ़ोटो सेव हो गई!',
     email: 'Email',
     startNew: 'नया बिल',
     untagged: 'बाकी',

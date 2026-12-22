@@ -19,6 +19,7 @@ import { calculateBillTotals, formatInr, paiseToRupeesNumber, rupeesToPaise } fr
 import { addDaysIst, formatNiceIstDate } from '@/lib/dates';
 import { ReceiptBox } from './ReceiptBox';
 import { buildBillShareText, buildWaMeUrl } from '@/lib/whatsapp/adapter';
+import { handleReceiptPhotoAction } from '@/lib/receipt-image';
 
 interface BillingViewProps {
   lang: Lang;
@@ -90,6 +91,7 @@ export function BillingView({
   const [sheetExpanded, setSheetExpanded] = useState(false);
   const [receiptOrder, setReceiptOrder] = useState<OrderDto | null>(null);
   const [generating, setGenerating] = useState(false);
+  const [photoBusy, setPhotoBusy] = useState(false);
 
   // Long-press Qty+Rate modal
   const [qtyModal, setQtyModal] = useState<{
@@ -1159,22 +1161,57 @@ export function BillingView({
                   `${receiptOrder.shopSnap.name} Bill ${receiptOrder.billNumber}`
                 )}&body=${encodeURIComponent(shareText)}`;
                 return (
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 }}>
-                    <a className="btn-wa" href={waUrl} target="_blank" rel="noopener noreferrer">
-                      {t.whatsapp}
-                    </a>
-                    <a className="btn-email" href={mailUrl}>
-                      {t.email}
-                    </a>
-                    <button
-                      type="button"
-                      className="btn-outline"
-                      style={{ height: 48 }}
-                      onClick={() => onPrintOrder(receiptOrder)}
-                    >
-                      {t.printBtn}
-                    </button>
-                  </div>
+                  <>
+                    <div className="row-2">
+                      <button
+                        type="button"
+                        className="btn-wa"
+                        disabled={photoBusy}
+                        onClick={async () => {
+                          setPhotoBusy(true);
+                          await handleReceiptPhotoAction('share', receiptOrder, t, onToast);
+                          setPhotoBusy(false);
+                        }}
+                      >
+                        {t.sendBillPhoto}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-outline"
+                        style={{ height: 48 }}
+                        onClick={() => onPrintOrder(receiptOrder)}
+                      >
+                        {t.printBtn}
+                      </button>
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 }}>
+                      <a
+                        className="btn-outline"
+                        style={{ height: 42, fontSize: 13 }}
+                        href={waUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {t.waText}
+                      </a>
+                      <button
+                        type="button"
+                        className="btn-outline"
+                        style={{ height: 42, fontSize: 13 }}
+                        disabled={photoBusy}
+                        onClick={async () => {
+                          setPhotoBusy(true);
+                          await handleReceiptPhotoAction('download', receiptOrder, t, onToast);
+                          setPhotoBusy(false);
+                        }}
+                      >
+                        {t.savePhoto}
+                      </button>
+                      <a className="btn-email" style={{ height: 42, fontSize: 13 }} href={mailUrl}>
+                        {t.email}
+                      </a>
+                    </div>
+                  </>
                 );
               })()}
               <button

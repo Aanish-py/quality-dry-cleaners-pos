@@ -5,6 +5,7 @@ import { formatInr, paiseToRupeesNumber, rupeesToPaise } from '@/lib/money';
 import { formatIstDateTime, addDaysToIstIso } from '@/lib/dates';
 import { ReceiptBox } from './ReceiptBox';
 import { buildWaMeUrl, formatReadyTemplate } from '@/lib/whatsapp/adapter';
+import { handleReceiptPhotoAction } from '@/lib/receipt-image';
 
 interface OrdersViewProps {
   orders: OrderDto[];
@@ -24,6 +25,7 @@ interface OrdersViewProps {
   onCancelOrder: (orderId: string, reason: string) => Promise<void>;
   onPrintOrder: (order: OrderDto) => void;
   onNotifyOrder: (order: OrderDto, type: 'ready' | 'unclaimed_reminder') => Promise<void>;
+  onToast?: (msg: string) => void;
 }
 
 export function OrdersView({
@@ -43,7 +45,8 @@ export function OrdersView({
   onEditOrder,
   onCancelOrder,
   onPrintOrder,
-  onNotifyOrder
+  onNotifyOrder,
+  onToast
 }: OrdersViewProps) {
   const [filter, setFilter] = useState<'active' | 'history' | 'overdue' | 'cancelled'>('active');
   const [page, setPage] = useState(0);
@@ -236,6 +239,7 @@ export function OrdersView({
           }}
           onEdit={() => onEditOrder(openOrder)}
           onPrint={() => onPrintOrder(openOrder)}
+          onToast={onToast}
           isUnclaimed={
             openOrder.status !== 'delivered' &&
             openOrder.status !== 'cancelled' &&
@@ -270,6 +274,7 @@ export function OrderDetailModal({
   onToggleDelivered,
   onEdit,
   onPrint,
+  onToast,
   isUnclaimed,
   onNotify,
   onCancel
@@ -286,6 +291,7 @@ export function OrderDetailModal({
   onToggleDelivered: () => Promise<void>;
   onEdit: () => void;
   onPrint: () => void;
+  onToast?: (msg: string) => void;
   isUnclaimed?: boolean;
   onNotify?: (type: 'ready' | 'unclaimed_reminder') => Promise<void>;
   onCancel: (reason: string) => Promise<void>;
@@ -299,6 +305,7 @@ export function OrderDetailModal({
   );
   const [cancelPromptOpen, setCancelPromptOpen] = useState(false);
   const [cancelReason, setCancelReason] = useState('');
+  const [photoBusy, setPhotoBusy] = useState(false);
 
   useEffect(() => {
     setPayRupeesStr(String(paiseToRupeesNumber(order.balancePaise)));
@@ -492,6 +499,33 @@ export function OrderDetailModal({
                 onClick={onPrint}
               >
                 {t.printBtn}
+              </button>
+            </div>
+            <div className="row-2">
+              <button
+                type="button"
+                className="btn-wa"
+                disabled={busy || photoBusy}
+                onClick={async () => {
+                  setPhotoBusy(true);
+                  await handleReceiptPhotoAction('share', order, t, onToast);
+                  setPhotoBusy(false);
+                }}
+              >
+                {t.sendBillPhoto}
+              </button>
+              <button
+                type="button"
+                className="btn-outline"
+                style={{ height: 48 }}
+                disabled={busy || photoBusy}
+                onClick={async () => {
+                  setPhotoBusy(true);
+                  await handleReceiptPhotoAction('download', order, t, onToast);
+                  setPhotoBusy(false);
+                }}
+              >
+                {t.savePhoto}
               </button>
             </div>
             {isUnclaimed && onNotify ? (
