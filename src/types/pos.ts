@@ -166,6 +166,7 @@ export interface LabelTaskDto {
   customerName: string;
   tagged: boolean;
   taggedAt: string | null;
+  createdAt?: string;
   updatedAt: string;
   items: LabelItemDto[];
 }

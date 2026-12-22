@@ -129,7 +129,6 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
       ]);
 
       const config = parsePosConfig(settingRow?.valueJson);
-      const lang = payload.lang ?? config.lang;
       const svcMap = new Map(services.map((s) => [s.id, s]));
       const garmentMap = new Map(garments.map((g) => [g.id, g]));
 
@@ -141,16 +140,9 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
           throw new Error(`INVALID_GARMENT:${line.garmentId}`);
         }
 
-        const garmentNameSnap = garment
-          ? lang === 'mr'
-            ? garment.nameMr
-            : lang === 'hi'
-              ? garment.nameHi
-              : garment.nameEn
-          : line.customName?.trim() || 'Custom item';
-
-        const serviceNameSnap =
-          lang === 'mr' ? svc.nameMr : lang === 'hi' ? svc.nameHi : svc.nameEn;
+        // Generated/edited bills stay in English regardless of app UI language
+        const garmentNameSnap = garment ? garment.nameEn : line.customName?.trim() || 'Custom item';
+        const serviceNameSnap = svc.nameEn;
 
         return {
           garmentId: garment ? garment.id : null,

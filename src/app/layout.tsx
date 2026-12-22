@@ -1,5 +1,10 @@
 import type { Metadata, Viewport } from 'next';
-import { Plus_Jakarta_Sans, Noto_Sans_Devanagari } from 'next/font/google';
+import {
+  Plus_Jakarta_Sans,
+  Noto_Sans_Devanagari,
+  Nunito,
+  Playfair_Display
+} from 'next/font/google';
 import '@/styles/pos.css';
 
 const jakarta = Plus_Jakarta_Sans({
@@ -13,6 +18,21 @@ const notoDevanagari = Noto_Sans_Devanagari({
   subsets: ['devanagari'],
   weight: ['400', '500', '600', '700'],
   variable: '--font-noto-devanagari',
+  display: 'swap'
+});
+
+const nunito = Nunito({
+  subsets: ['latin'],
+  weight: ['600', '700', '800'],
+  variable: '--font-nunito',
+  display: 'swap'
+});
+
+const playfair = Playfair_Display({
+  subsets: ['latin'],
+  weight: ['700'],
+  style: ['italic'],
+  variable: '--font-playfair',
   display: 'swap'
 });
 
@@ -35,7 +55,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${jakarta.variable} ${notoDevanagari.variable}`}>
+    <html
+      lang="en"
+      className={`${jakarta.variable} ${notoDevanagari.variable} ${nunito.variable} ${playfair.variable}`}
+    >
       <body>{children}</body>
     </html>
   );

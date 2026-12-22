@@ -8,7 +8,6 @@ import type {
 } from '@/types/pos';
 import { calculateBillTotals, computePaymentStatus } from '@/lib/money';
 import { formatNiceIstDate, todayIstIso } from '@/lib/dates';
-import { localizedName } from '@/lib/i18n/translations';
 import { getPendingOutboxOps, markOutboxOpFailed, removeOutboxOps } from './db';
 
 export function newClientUuid(): string {
@@ -30,8 +29,7 @@ export function buildLocalOfflineOrder(params: {
   advancePayment?: { mode: PaymentMode; amountPaise: number };
   lines: DraftLine[];
 }): { order: OrderDto; labelTask: LabelTaskDto | null } {
-  const { data, lang, clientUuid, custName, custPhone, dueDate, express, discountPaise, lines } =
-    params;
+  const { data, clientUuid, custName, custPhone, dueDate, express, discountPaise, lines } = params;
 
   const svcMap = new Map(data.catalog.services.map((s) => [s.id, s]));
   const garmentMap = new Map(data.catalog.garments.map((g) => [g.id, g]));
@@ -39,8 +37,9 @@ export function buildLocalOfflineOrder(params: {
   const resolvedLines = lines.map((l, idx) => {
     const svc = svcMap.get(l.serviceId);
     const g = !l.isCustom && l.garmentId ? garmentMap.get(l.garmentId) : null;
-    const garmentName = g ? localizedName(g, lang) : l.customName?.trim() || 'Custom item';
-    const serviceName = svc ? localizedName(svc, lang) : '';
+    // Generated bills always stay in English regardless of app UI language
+    const garmentName = g ? g.nameEn : l.customName?.trim() || 'Custom item';
+    const serviceName = svc ? svc.nameEn : '';
     const serviceCode = svc?.code ?? '';
 
     return {
@@ -70,8 +69,7 @@ export function buildLocalOfflineOrder(params: {
   const shortToken = `OFF-${clientUuid.slice(-4).toUpperCase()}`;
   const nowIso = new Date().toISOString();
   const today = todayIstIso();
-  const walkIn = lang === 'mr' || lang === 'hi' ? 'ग्राहक' : 'Walk-in customer';
-  const finalName = custName.trim() || walkIn;
+  const finalName = custName.trim() || 'Walk-in customer';
 
   const advPaid = params.advancePayment
     ? Math.min(params.advancePayment.amountPaise, totals.totalPaise)
@@ -143,6 +141,7 @@ export function buildLocalOfflineOrder(params: {
           customerName: finalName,
           tagged: false,
           taggedAt: null,
+          createdAt: nowIso,
           updatedAt: nowIso,
           items: tagLines.map((tl, idx) => ({
             id: `temp-li-${clientUuid}-${idx}`,

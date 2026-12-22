@@ -3,6 +3,7 @@ import { PosIcon } from '@/components/PosIcons';
 import type { LabelTaskDto, OrderDto } from '@/types/pos';
 import type { Translations } from '@/lib/i18n/translations';
 import { formatInr } from '@/lib/money';
+import { useHoldPress } from '@/lib/useHoldPress';
 
 interface DashboardViewProps {
   orders: OrderDto[];
@@ -34,6 +35,7 @@ export function DashboardView({
   onOpenReports
 }: DashboardViewProps) {
   const [page, setPage] = useState(0);
+  const holdPress = useHoldPress();
 
   const activeOrders = orders.filter((o) => o.status !== 'cancelled');
   const q = search.trim().toLowerCase();
@@ -171,7 +173,7 @@ export function DashboardView({
                   key={o.id}
                   type="button"
                   className={`dash-row ${isOverdue ? 'is-overdue' : isHist ? 'is-hist' : ''}`}
-                  onClick={() => onOpenOrder(o.id)}
+                  {...holdPress.getHandlers(() => onOpenOrder(o.id))}
                 >
                   <span className="dash-token">{o.billNumber}</span>
                   <div className="dash-info">

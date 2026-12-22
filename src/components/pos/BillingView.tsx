@@ -14,9 +14,10 @@ import type {
   ServiceDto,
   ShopDto
 } from '@/types/pos';
-import { localizedName, type Translations } from '@/lib/i18n/translations';
+import { localizedName, TT, type Translations } from '@/lib/i18n/translations';
 import { calculateBillTotals, formatInr, paiseToRupeesNumber, rupeesToPaise } from '@/lib/money';
 import { addDaysIst, formatNiceIstDate } from '@/lib/dates';
+import { isValidIndianPhone, normalizeIndianPhone } from '@/lib/validation/common';
 import { ReceiptBox } from './ReceiptBox';
 import { buildBillShareText, buildWaMeUrl } from '@/lib/whatsapp/adapter';
 import { handleReceiptPhotoAction } from '@/lib/receipt-image';
@@ -78,6 +79,7 @@ export function BillingView({
 
   const [custName, setCustName] = useState('');
   const [custPhone, setCustPhone] = useState('');
+  const [phoneError, setPhoneError] = useState(false);
   const [lines, setLines] = useState<DraftLine[]>([]);
   const [dueDays, setDueDays] = useState(config.defaultDueDays || 2);
   const [dueDate, setDueDate] = useState(() => addDaysIst(config.defaultDueDays || 2));
@@ -113,7 +115,9 @@ export function BillingView({
 
   const pressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const longPressedRef = useRef(false);
-  const sheetDragStartY = useRef(0);
+  const sheetDragStartY = useRef<number | null>(null);
+  const barSwipeStartY = useRef<number | null>(null);
+  const phoneInputRef = useRef<HTMLInputElement | null>(null);
 
   const priceLookup = useMemo(() => {
     const map = new Map<string, number>();
@@ -194,9 +198,23 @@ export function BillingView({
       .slice(0, 6);
   }, [customers, custPhone, custName]);
 
+  function handlePhoneInputChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const digits = normalizeIndianPhone(e.target.value).replace(/\D/g, '').slice(0, 10);
+    const prevLen = custPhone.length;
+    setCustPhone(digits);
+    setPhoneError(false);
+    if (digits.length === 10 && prevLen < 10) {
+      setShowCustAc(false);
+      e.currentTarget.blur();
+    } else {
+      setShowCustAc(true);
+    }
+  }
+
   function resetDraft() {
     setCustName('');
     setCustPhone('');
+    setPhoneError(false);
     setLines([]);
     setDiscountRupeesStr('');
     setAdvanceRupeesStr('');
@@ -212,12 +230,21 @@ export function BillingView({
 
   const submitBill = useCallback(async () => {
     if (!lines.length || generating) return;
+    const normalizedPhone = normalizeIndianPhone(custPhone);
+    if (!isValidIndianPhone(normalizedPhone)) {
+      setPhoneError(true);
+      setSheetOpen(false);
+      setSheetExpanded(false);
+      onToast(t.phoneRequired);
+      setTimeout(() => phoneInputRef.current?.focus(), 40);
+      return;
+    }
     setGenerating(true);
     try {
       const advPaise = rupeesToPaise(Number(advanceRupeesStr || 0));
       const created = await onGenerateBill({
         custName,
-        custPhone,
+        custPhone: normalizedPhone,
         dueDays,
         dueDate,
         express,
@@ -244,7 +271,9 @@ export function BillingView({
     express,
     discountPaise,
     advanceRupeesStr,
-    advanceMode
+    advanceMode,
+    onToast,
+    t.phoneRequired
   ]);
 
   useEffect(() => {
@@ -356,9 +385,6 @@ export function BillingView({
                   onContextMenu={(e) => e.preventDefault()}
                 >
                   {cnt > 0 ? <span className="garment-badge">{cnt}</span> : null}
-                  <span className="garment-icon-well">
-                    <PosIcon name={g.iconKey} size={27} color="currentColor" strokeWidth={1.9} />
-                  </span>
                   <span className="garment-name">{localizedName(g, lang)}</span>
                   <span className="garment-price">{formatInr(pricePaise)}</span>
                 </button>
@@ -713,18 +739,19 @@ export function BillingView({
                     }}
                   />
                   <input
-                    className="cust-inline-inp"
+                    ref={phoneInputRef}
+                    className={`cust-inline-inp ${phoneError ? 'input-error' : ''}`}
                     type="tel"
                     inputMode="numeric"
+                    maxLength={10}
+                    required
+                    aria-required="true"
                     placeholder={t.custPhonePh}
                     aria-label={t.custPhonePh}
                     value={custPhone}
                     onFocus={() => setShowCustAc(true)}
                     onBlur={() => setTimeout(() => setShowCustAc(false), 160)}
-                    onChange={(e) => {
-                      setCustPhone(e.target.value.replace(/\D/g, '').slice(0, 12));
-                      setShowCustAc(true);
-                    }}
+                    onChange={handlePhoneInputChange}
                   />
                 </div>
                 {showCustAc && matchedCustomers.length > 0 ? (
@@ -779,18 +806,19 @@ export function BillingView({
                   }}
                 />
                 <input
-                  className="cust-inline-inp"
+                  ref={phoneInputRef}
+                  className={`cust-inline-inp ${phoneError ? 'input-error' : ''}`}
                   type="tel"
                   inputMode="numeric"
+                  maxLength={10}
+                  required
+                  aria-required="true"
                   placeholder={t.custPhonePh}
                   aria-label={t.custPhonePh}
                   value={custPhone}
                   onFocus={() => setShowCustAc(true)}
                   onBlur={() => setTimeout(() => setShowCustAc(false), 160)}
-                  onChange={(e) => {
-                    setCustPhone(e.target.value.replace(/\D/g, '').slice(0, 12));
-                    setShowCustAc(true);
-                  }}
+                  onChange={handlePhoneInputChange}
                 />
               </div>
               {showCustAc && matchedCustomers.length > 0 ? (
@@ -824,7 +852,47 @@ export function BillingView({
             {renderPicker()}
           </div>
 
-          <div className="summary-bar">
+          <div
+            className="summary-bar"
+            role="button"
+            tabIndex={0}
+            aria-label={t.viewBill}
+            onClick={() => {
+              setSheetOpen(true);
+              setSheetExpanded(false);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                setSheetOpen(true);
+                setSheetExpanded(false);
+              }
+            }}
+            onPointerDown={(e) => {
+              barSwipeStartY.current = e.clientY;
+            }}
+            onPointerUp={(e) => {
+              if (barSwipeStartY.current === null) return;
+              const dy = e.clientY - barSwipeStartY.current;
+              barSwipeStartY.current = null;
+              if (dy < -20) {
+                setSheetOpen(true);
+                setSheetExpanded(true);
+              }
+            }}
+            onTouchStart={(e) => {
+              if (e.touches[0]) barSwipeStartY.current = e.touches[0].clientY;
+            }}
+            onTouchEnd={(e) => {
+              if (barSwipeStartY.current === null || !e.changedTouches[0]) return;
+              const dy = e.changedTouches[0].clientY - barSwipeStartY.current;
+              barSwipeStartY.current = null;
+              if (dy < -20) {
+                setSheetOpen(true);
+                setSheetExpanded(true);
+              }
+            }}
+          >
             <div className="summary-left">
               <span className="summary-count">
                 {totals.totalQty ? `${totals.totalQty} ${t.items}` : t.tapHint}
@@ -836,15 +904,18 @@ export function BillingView({
                 type="button"
                 className="btn-clear-lg"
                 disabled={totals.totalQty === 0 && !custName && !custPhone}
-                onClick={resetDraft}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  resetDraft();
+                }}
               >
                 {t.clear}
               </button>
               <button
                 type="button"
                 className="btn-view-lg"
-                disabled={totals.totalQty === 0}
-                onClick={() => {
+                onClick={(e) => {
+                  e.stopPropagation();
                   setSheetOpen(true);
                   setSheetExpanded(false);
                 }}
@@ -870,13 +941,29 @@ export function BillingView({
           <div className={`sheet ${sheetExpanded ? 'expanded' : ''}`}>
             <div
               className="sheet-handle-wrap"
+              onClick={() => setSheetExpanded((v) => !v)}
               onPointerDown={(e) => {
                 sheetDragStartY.current = e.clientY;
               }}
               onPointerUp={(e) => {
+                if (sheetDragStartY.current === null) return;
                 const dy = e.clientY - sheetDragStartY.current;
-                if (dy < -40) setSheetExpanded(true);
-                else if (dy > 50) {
+                sheetDragStartY.current = null;
+                if (dy < -25) setSheetExpanded(true);
+                else if (dy > 40) {
+                  if (sheetExpanded) setSheetExpanded(false);
+                  else setSheetOpen(false);
+                }
+              }}
+              onTouchStart={(e) => {
+                if (e.touches[0]) sheetDragStartY.current = e.touches[0].clientY;
+              }}
+              onTouchEnd={(e) => {
+                if (sheetDragStartY.current === null || !e.changedTouches[0]) return;
+                const dy = e.changedTouches[0].clientY - sheetDragStartY.current;
+                sheetDragStartY.current = null;
+                if (dy < -25) setSheetExpanded(true);
+                else if (dy > 40) {
                   if (sheetExpanded) setSheetExpanded(false);
                   else setSheetOpen(false);
                 }
@@ -884,7 +971,22 @@ export function BillingView({
             >
               <div className="sheet-handle" />
             </div>
-            <div className="sheet-header">
+            <div
+              className="sheet-header"
+              onTouchStart={(e) => {
+                if (e.touches[0]) sheetDragStartY.current = e.touches[0].clientY;
+              }}
+              onTouchEnd={(e) => {
+                if (sheetDragStartY.current === null || !e.changedTouches[0]) return;
+                const dy = e.changedTouches[0].clientY - sheetDragStartY.current;
+                sheetDragStartY.current = null;
+                if (dy < -25) setSheetExpanded(true);
+                else if (dy > 45) {
+                  if (sheetExpanded) setSheetExpanded(false);
+                  else setSheetOpen(false);
+                }
+              }}
+            >
               <div>
                 <h2>
                   {shop.name} · {nextBillNo}
@@ -1184,11 +1286,11 @@ export function BillingView({
               </button>
             </div>
             <div className="modal-body">
-              <ReceiptBox order={receiptOrder} t={t} />
+              <ReceiptBox order={receiptOrder} t={TT.en} />
             </div>
             <div className="modal-foot">
               {(() => {
-                const shareText = buildBillShareText(receiptOrder, t);
+                const shareText = buildBillShareText(receiptOrder, TT.en);
                 const waUrl = buildWaMeUrl(receiptOrder.customerPhone, shareText);
                 const mailUrl = `mailto:?subject=${encodeURIComponent(
                   `${receiptOrder.shopSnap.name} Bill ${receiptOrder.billNumber}`
@@ -1202,7 +1304,7 @@ export function BillingView({
                         disabled={photoBusy}
                         onClick={async () => {
                           setPhotoBusy(true);
-                          await handleReceiptPhotoAction('share', receiptOrder, t, onToast);
+                          await handleReceiptPhotoAction('share', receiptOrder, TT.en, onToast);
                           setPhotoBusy(false);
                         }}
                       >
@@ -1234,7 +1336,7 @@ export function BillingView({
                         disabled={photoBusy}
                         onClick={async () => {
                           setPhotoBusy(true);
-                          await handleReceiptPhotoAction('download', receiptOrder, t, onToast);
+                          await handleReceiptPhotoAction('download', receiptOrder, TT.en, onToast);
                           setPhotoBusy(false);
                         }}
                       >

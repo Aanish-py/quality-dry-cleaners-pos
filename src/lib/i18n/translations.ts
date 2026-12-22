@@ -156,6 +156,12 @@ export interface Translations {
   sendReminder: string;
   exportCsvBackup: string;
   restoreSuccess: string;
+  searchOrdersPh: string;
+  phoneRequired: string;
+  todayLbl: string;
+  yesterdayLbl: string;
+  olderDatesLbl: string;
+  autoCollectLbl: string;
 }
 
 export const TT: Record<Lang, Translations> = {
@@ -200,11 +206,11 @@ export const TT: Record<Lang, Translations> = {
     activeOrders: 'Active orders',
     history: 'History',
     noOrders: 'No orders here',
-    moveToHistory: 'Mark delivered (History)',
+    moveToHistory: 'Paid · Move to History',
     moveToActive: 'Restore to Active',
     notifyWa: 'Notify on WhatsApp',
     ready: 'Ready',
-    delivered: 'Delivered',
+    delivered: 'Paid',
     prev: 'Prev',
     next: 'Next',
     pageOf: 'of',
@@ -314,7 +320,13 @@ export const TT: Record<Lang, Translations> = {
     unclaimedDaysLbl: 'Unclaimed reminder after (days)',
     sendReminder: 'Send reminder',
     exportCsvBackup: 'Export CSV',
-    restoreSuccess: 'Backup restored!'
+    restoreSuccess: 'Backup restored!',
+    searchOrdersPh: 'Search bill no., name or phone...',
+    phoneRequired: 'Enter customer 10-digit mobile number',
+    todayLbl: 'Today',
+    yesterdayLbl: 'Yesterday',
+    olderDatesLbl: 'Older dates',
+    autoCollectLbl: 'Collect full balance (Auto)'
   },
   mr: {
     dashboard: 'डॅशबोर्ड',
@@ -357,11 +369,11 @@ export const TT: Record<Lang, Translations> = {
     activeOrders: 'चालू ऑर्डर्स',
     history: 'जुनी बिले',
     noOrders: 'येथे ऑर्डर नाही',
-    moveToHistory: 'दिल्याचे नोंदवा (History)',
+    moveToHistory: 'पैसे जमा · हिस्ट्रीमध्ये न्या',
     moveToActive: 'चालू मध्ये आणा',
     notifyWa: 'WhatsApp वर कळवा',
     ready: 'तयार',
-    delivered: 'दिले',
+    delivered: 'पैसे जमा',
     prev: 'मागे',
     next: 'पुढे',
     pageOf: '/',
@@ -471,7 +483,13 @@ export const TT: Record<Lang, Translations> = {
     unclaimedDaysLbl: 'न नेलेल्या ऑर्डर स्मरणपत्र (दिवस)',
     sendReminder: 'स्मरणपत्र पाठवा',
     exportCsvBackup: 'CSV बॅकअप',
-    restoreSuccess: 'बॅकअप पुन्हा आला!'
+    restoreSuccess: 'बॅकअप पुन्हा आला!',
+    searchOrdersPh: 'बिल क्र., नाव किंवा फोन शोधा...',
+    phoneRequired: 'ग्राहकाचा १० अंकी मोबाईल नंबर टाका',
+    todayLbl: 'आज',
+    yesterdayLbl: 'काल',
+    olderDatesLbl: 'मागील तारखा',
+    autoCollectLbl: 'पूर्ण बाकी रक्कम (स्वयंचलित)'
   },
   hi: {
     dashboard: 'डैशबोर्ड',
@@ -514,11 +532,11 @@ export const TT: Record<Lang, Translations> = {
     activeOrders: 'चालू ऑर्डर',
     history: 'पुराने बिल',
     noOrders: 'यहाँ कोई ऑर्डर नहीं',
-    moveToHistory: 'डिलीवर मार्क करें',
+    moveToHistory: 'भुगतान हुआ · हिस्ट्री में भेजें',
     moveToActive: 'चालू में वापस लाएं',
     notifyWa: 'WhatsApp भेजें',
     ready: 'तैयार',
-    delivered: 'डिलीवर',
+    delivered: 'भुगतान हुआ',
     prev: 'पीछे',
     next: 'आगे',
     pageOf: '/',
@@ -628,7 +646,13 @@ export const TT: Record<Lang, Translations> = {
     unclaimedDaysLbl: 'बिना लिए गए ऑर्डर रिमाइंडर (दिन)',
     sendReminder: 'रिमाइंडर भेजें',
     exportCsvBackup: 'CSV बैकअप',
-    restoreSuccess: 'बैकअप रीस्टोर हुआ!'
+    restoreSuccess: 'बैकअप रीस्टोर हुआ!',
+    searchOrdersPh: 'बिल नं., नाम या फ़ोन खोजें...',
+    phoneRequired: 'ग्राहक का 10 अंकों का मोबाइल नंबर डालें',
+    todayLbl: 'आज',
+    yesterdayLbl: 'कल',
+    olderDatesLbl: 'पुरानी तारीखें',
+    autoCollectLbl: 'कुल शेष राशि (स्वचालित)'
   }
 };
 

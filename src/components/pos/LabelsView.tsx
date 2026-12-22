@@ -1,10 +1,13 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { PosIcon } from '@/components/PosIcons';
-import type { LabelItemDto, LabelTaskDto, Lang, ServiceDto } from '@/types/pos';
+import type { LabelItemDto, LabelTaskDto, Lang, OrderDto, ServiceDto } from '@/types/pos';
 import { localizedName, type Translations } from '@/lib/i18n/translations';
+import { groupByIstDate, toIstDateIso } from '@/lib/dates';
 
 interface LabelsViewProps {
   labelTasks: LabelTaskDto[];
+  orders: OrderDto[];
+  todayIst: string;
   services: ServiceDto[];
   lang: Lang;
   isDesktop: boolean;
@@ -30,6 +33,8 @@ function summarizePills(items: LabelItemDto[]) {
 
 export function LabelsView({
   labelTasks,
+  orders,
+  todayIst,
   services,
   lang,
   isDesktop,
@@ -42,68 +47,136 @@ export function LabelsView({
   const [openTaskId, setOpenTaskId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  const orderById = useMemo(() => new Map(orders.map((o) => [o.id, o])), [orders]);
+
+  // Exclude label tasks belonging to cancelled orders cleanly
+  const validTasks = useMemo(
+    () => labelTasks.filter((lt) => orderById.get(lt.orderId)?.status !== 'cancelled'),
+    [labelTasks, orderById]
+  );
+
   const isTaggedTab = filter === 'tagged';
-  const filtered = labelTasks.filter((b) => b.tagged === isTaggedTab);
-  const untaggedCount = labelTasks.filter((b) => !b.tagged).length;
-  const taggedCount = labelTasks.filter((b) => b.tagged).length;
+  const filtered = validTasks.filter((b) => b.tagged === isTaggedTab);
+  const untaggedTasks = validTasks.filter((b) => !b.tagged);
+  const untaggedCount = untaggedTasks.length;
+  const taggedCount = validTasks.length - untaggedCount;
+  const untaggedPieces = untaggedTasks.reduce(
+    (sum, lt) => sum + lt.items.reduce((s, it) => s + (it.checked ? 0 : it.qty), 0),
+    0
+  );
 
   const perPage = isDesktop ? 24 : 16;
   const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
   const safePage = page >= totalPages ? 0 : page;
   const pageItems = filtered.slice(safePage * perPage, (safePage + 1) * perPage);
 
-  const openTask = openTaskId ? (labelTasks.find((b) => b.id === openTaskId) ?? null) : null;
+  const dateGroups = useMemo(
+    () =>
+      groupByIstDate(
+        pageItems,
+        (lt) => {
+          const ord = orderById.get(lt.orderId);
+          if (ord?.businessDate) return ord.businessDate;
+          return toIstDateIso(new Date(lt.createdAt || lt.updatedAt));
+        },
+        todayIst,
+        { today: t.todayLbl, yesterday: t.yesterdayLbl, older: t.olderDatesLbl },
+        true
+      ),
+    [pageItems, orderById, todayIst, t.todayLbl, t.yesterdayLbl, t.olderDatesLbl]
+  );
+
+  const openTask = openTaskId ? (validTasks.find((b) => b.id === openTaskId) ?? null) : null;
   const svcById = new Map(services.map((s) => [s.id, s]));
 
   return (
     <div className="view">
       <div className="view-pad">
-        <div className="seg-toggle" role="tablist">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={!isTaggedTab}
-            className={`seg-btn ${!isTaggedTab ? 'active' : ''}`}
-            onClick={() => {
-              setFilter('untagged');
-              setPage(0);
-            }}
-          >
-            {t.untagged} ({untaggedCount})
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={isTaggedTab}
-            className={`seg-btn ${isTaggedTab ? 'active' : ''}`}
-            onClick={() => {
-              setFilter('tagged');
-              setPage(0);
-            }}
-          >
-            {t.tagged} ({taggedCount})
-          </button>
+        <div className="labels-header-bar">
+          <div className="seg-toggle" role="tablist" style={{ flex: 1 }}>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={!isTaggedTab}
+              className={`seg-btn ${!isTaggedTab ? 'active' : ''}`}
+              onClick={() => {
+                setFilter('untagged');
+                setPage(0);
+              }}
+            >
+              {t.untagged} ({untaggedCount})
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={isTaggedTab}
+              className={`seg-btn ${isTaggedTab ? 'active' : ''}`}
+              onClick={() => {
+                setFilter('tagged');
+                setPage(0);
+              }}
+            >
+              {t.tagged} ({taggedCount})
+            </button>
+          </div>
+          {!isTaggedTab && untaggedPieces > 0 ? (
+            <div className="labels-pending-pill">
+              <PosIcon name="tag" size={14} strokeWidth={2.2} />
+              <span>
+                {untaggedPieces} {t.items}
+              </span>
+            </div>
+          ) : null}
         </div>
 
-        <div className="labels-grid-4">
-          {pageItems.length ? (
-            pageItems.map((b) => (
-              <button
-                key={b.id}
-                type="button"
-                className={`label-box ${b.tagged ? 'is-tagged' : ''}`}
-                onClick={() => setOpenTaskId(b.id)}
-              >
-                <span className="label-box-hole" aria-hidden="true" />
-                <span className="label-box-num">{b.billNumber}</span>
-                <span className="label-box-name">{b.customerName}</span>
-                <div className="tag-mini-row">{summarizePills(b.items)}</div>
-              </button>
-            ))
-          ) : (
+        {pageItems.length ? (
+          <div className="date-groups-stack">
+            {dateGroups.map((grp) => (
+              <section key={grp.key} className="date-section">
+                <div className="date-separator">
+                  <span className="date-sep-label">{grp.label}</span>
+                  <span className="date-sep-line" aria-hidden="true" />
+                  <span className="date-sep-count">{grp.items.length}</span>
+                </div>
+                <div className="labels-grid-4">
+                  {grp.items.map((b) => {
+                    const totalLabels = b.items.reduce((sum, it) => sum + it.qty, 0);
+                    return (
+                      <button
+                        key={b.id}
+                        type="button"
+                        className={`label-box label-rect ${b.tagged ? 'is-tagged' : ''}`}
+                        onClick={() => setOpenTaskId(b.id)}
+                      >
+                        <div className="label-rect-head">
+                          <span className="label-rect-num">{b.billNumber}</span>
+                          <span className={`label-rect-count ${b.tagged ? 'done' : ''}`}>
+                            {totalLabels}
+                          </span>
+                        </div>
+                        <div className="label-rect-items">
+                          {b.items.map((it) => (
+                            <div
+                              key={it.id}
+                              className={`label-rect-row ${it.checked ? 'checked' : ''}`}
+                            >
+                              <span className="label-rect-qty">{it.qty}</span>
+                              <span className="label-rect-name">{it.itemName}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+            ))}
+          </div>
+        ) : (
+          <div className="labels-grid-4">
             <div className="empty-box">{t.noLabels}</div>
-          )}
-        </div>
+          </div>
+        )}
 
         <div className="pager">
           <button
