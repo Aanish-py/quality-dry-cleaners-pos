@@ -425,15 +425,189 @@ function buildDirectWaChatUrl(phone: string): string {
 }
 
 /**
- * Shares the PNG bill photo directly via the mobile Share Sheet when available,
- * or copies the PNG to clipboard (falling back to PNG download) and opens the customer's
- * WhatsApp chat on desktop/laptop.
+ * Renders an offscreen/visible DOM node (such as CustomerBill) cleanly onto a 2x PNG Blob
+ * using its live computed layout, borders, backgrounds, and loaded webfonts without canvas taint.
  */
-export async function shareReceiptPhotoToWhatsApp(
+export async function renderElementToPngBlob(rootEl: HTMLElement): Promise<Blob> {
+  if (typeof document === 'undefined') {
+    throw new Error('Image generation is only supported in the browser');
+  }
+
+  if (document.fonts?.ready) {
+    await Promise.race([document.fonts.ready, new Promise((resolve) => setTimeout(resolve, 500))]);
+  }
+
+  const rootRect = rootEl.getBoundingClientRect();
+  const W = Math.max(1, Math.round(rootRect.width));
+  const H = Math.max(1, Math.round(rootRect.height));
+  const SCALE = 2;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = W * SCALE;
+  canvas.height = H * SCALE;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Canvas 2D context unavailable');
+
+  ctx.scale(SCALE, SCALE);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, W, H);
+
+  const elements: HTMLElement[] = [rootEl];
+  const elWalker = document.createTreeWalker(rootEl, NodeFilter.SHOW_ELEMENT);
+  let cur = elWalker.nextNode();
+  while (cur) {
+    elements.push(cur as HTMLElement);
+    cur = elWalker.nextNode();
+  }
+
+  for (const el of elements) {
+    const r = el.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0) continue;
+    const x = r.left - rootRect.left;
+    const y = r.top - rootRect.top;
+    const cs = window.getComputedStyle(el);
+
+    if (
+      cs.backgroundColor &&
+      cs.backgroundColor !== 'rgba(0, 0, 0, 0)' &&
+      cs.backgroundColor !== 'transparent'
+    ) {
+      ctx.fillStyle = cs.backgroundColor;
+      ctx.fillRect(x, y, r.width, r.height);
+    }
+
+    const drawSide = (
+      wPx: string,
+      style: string,
+      color: string,
+      x1: number,
+      y1: number,
+      x2: number,
+      y2: number
+    ) => {
+      const bw = parseFloat(wPx);
+      if (bw > 0 && style !== 'none') {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = bw;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      }
+    };
+
+    drawSide(
+      cs.borderTopWidth,
+      cs.borderTopStyle,
+      cs.borderTopColor,
+      x,
+      y + parseFloat(cs.borderTopWidth) / 2,
+      x + r.width,
+      y + parseFloat(cs.borderTopWidth) / 2
+    );
+    drawSide(
+      cs.borderBottomWidth,
+      cs.borderBottomStyle,
+      cs.borderBottomColor,
+      x,
+      y + r.height - parseFloat(cs.borderBottomWidth) / 2,
+      x + r.width,
+      y + r.height - parseFloat(cs.borderBottomWidth) / 2
+    );
+    drawSide(
+      cs.borderLeftWidth,
+      cs.borderLeftStyle,
+      cs.borderLeftColor,
+      x + parseFloat(cs.borderLeftWidth) / 2,
+      y,
+      x + parseFloat(cs.borderLeftWidth) / 2,
+      y + r.height
+    );
+    drawSide(
+      cs.borderRightWidth,
+      cs.borderRightStyle,
+      cs.borderRightColor,
+      x + r.width - parseFloat(cs.borderRightWidth) / 2,
+      y,
+      x + r.width - parseFloat(cs.borderRightWidth) / 2,
+      y + r.height
+    );
+  }
+
+  // Draw ordered-list markers ("1.", "2.", ...) explicitly since ::marker is not a DOM Text node
+  const olItems = rootEl.querySelectorAll('ol > li');
+  olItems.forEach((li, idx) => {
+    const r = li.getBoundingClientRect();
+    const cs = window.getComputedStyle(li);
+    ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    ctx.fillStyle = cs.color;
+    ctx.textBaseline = 'top';
+    ctx.textAlign = 'right';
+    ctx.fillText(`${idx + 1}.`, r.left - rootRect.left - 5, r.top - rootRect.top + 1);
+  });
+
+  // Draw every rendered line of text using Range geometry so styling & alignment match 1:1
+  const textWalker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT);
+  let tNode = textWalker.nextNode() as Text | null;
+  const range = document.createRange();
+
+  while (tNode) {
+    const raw = tNode.textContent || '';
+    const parent = tNode.parentElement;
+    if (raw.trim() && parent) {
+      const cs = window.getComputedStyle(parent);
+      ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      ctx.fillStyle = cs.color;
+      ctx.textBaseline = 'top';
+      ctx.textAlign = 'left';
+
+      let lineStart = 0;
+      let prevTop: number | null = null;
+      let prevLeft = 0;
+
+      const flushSlice = (start: number, end: number, xPos: number, yPos: number) => {
+        const segment = raw.slice(start, end).replace(/\s+/g, ' ');
+        if (!segment.trim()) return;
+        ctx.fillText(segment, xPos, yPos);
+      };
+
+      for (let i = 0; i < raw.length; i++) {
+        range.setStart(tNode, i);
+        range.setEnd(tNode, i + 1);
+        const charRect = range.getBoundingClientRect();
+        if (charRect.width === 0 && charRect.height === 0) continue;
+
+        if (prevTop === null) {
+          prevTop = charRect.top;
+          prevLeft = charRect.left;
+          lineStart = i;
+        } else if (Math.abs(charRect.top - prevTop) > 4) {
+          flushSlice(lineStart, i, prevLeft - rootRect.left, prevTop - rootRect.top);
+          prevTop = charRect.top;
+          prevLeft = charRect.left;
+          lineStart = i;
+        }
+      }
+      if (prevTop !== null && lineStart < raw.length) {
+        flushSlice(lineStart, raw.length, prevLeft - rootRect.left, prevTop - rootRect.top);
+      }
+    }
+    tNode = textWalker.nextNode() as Text | null;
+  }
+
+  return new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (blob) resolve(blob);
+      else reject(new Error('Failed to encode customer bill PNG'));
+    }, 'image/png');
+  });
+}
+
+async function dispatchWhatsAppPhotoBlob(
+  blob: Blob,
   order: OrderDto,
   t: Translations
 ): Promise<SharePhotoOutcome> {
-  const blob = await renderReceiptPngBlob(order, t);
   const filename = getReceiptFilename(order);
   const file = new File([blob], filename, { type: 'image/png' });
   const isTouchMobile =
@@ -491,6 +665,38 @@ export async function shareReceiptPhotoToWhatsApp(
     return openedWin ? 'copied_and_opened' : 'copied_only';
   }
   return openedWin ? 'downloaded_and_opened' : 'downloaded_only';
+}
+
+/**
+ * Shares the PNG bill photo directly via the mobile Share Sheet when available,
+ * or copies the PNG to clipboard (falling back to PNG download) and opens the customer's
+ * WhatsApp chat on desktop/laptop.
+ */
+export async function shareReceiptPhotoToWhatsApp(
+  order: OrderDto,
+  t: Translations
+): Promise<SharePhotoOutcome> {
+  const blob = await renderReceiptPngBlob(order, t);
+  return dispatchWhatsAppPhotoBlob(blob, order, t);
+}
+
+/**
+ * Captures the CustomerBill DOM node (bill + terms) into a PNG and shares it via WhatsApp.
+ */
+export async function shareCustomerBillToWhatsApp(
+  el: HTMLElement,
+  order: OrderDto,
+  t: Translations,
+  onToast?: (msg: string) => void
+): Promise<void> {
+  try {
+    const blob = await renderElementToPngBlob(el);
+    const outcome = await dispatchWhatsAppPhotoBlob(blob, order, t);
+    const msg = getShareOutcomeMessage(outcome, t);
+    if (msg) onToast?.(msg);
+  } catch {
+    onToast?.('Could not generate bill photo');
+  }
 }
 
 export function getShareOutcomeMessage(outcome: SharePhotoOutcome, t: Translations): string | null {

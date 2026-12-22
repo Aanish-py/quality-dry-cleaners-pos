@@ -944,6 +944,7 @@ export function PosApp({ initialBootstrap }: PosAppProps) {
                 unclaimedReminderDays={data.config.unclaimedReminderDays}
                 isDesktop={isDesktop}
                 openOrderId={openOrderId}
+                shop={data.shop}
                 shopName={data.shop.name}
                 waTpl={data.config.waTpl}
                 role={data.user.role}
@@ -1032,8 +1033,8 @@ export function PosApp({ initialBootstrap }: PosAppProps) {
       {sharedOpenOrder ? (
         <OrderDetailModal
           order={sharedOpenOrder}
+          shop={data.shop}
           shopName={data.shop.name}
-          waTpl={data.config.waTpl}
           role={data.user.role}
           busy={orderModalBusy}
           t={t}
@@ -1065,7 +1066,7 @@ export function PosApp({ initialBootstrap }: PosAppProps) {
             }
           }}
           onEdit={() => setEditingOrder(sharedOpenOrder)}
-          onPrint={() => setPrintOrder(sharedOpenOrder)}
+          onToast={showToast}
           onCancel={async (reason) => {
             setOrderModalBusy(true);
             try {

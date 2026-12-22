@@ -140,38 +140,30 @@ export function LabelsView({
                 </div>
                 <div className="labels-grid-4">
                   {grp.items.map((b) => {
-                    const checkedItems = b.items.filter((i) => i.checked).length;
-                    const totalItems = b.items.length;
-                    const pct = totalItems > 0 ? Math.round((checkedItems / totalItems) * 100) : 0;
-                    const ord = orderById.get(b.orderId);
+                    const totalLabels = b.items.reduce((sum, it) => sum + it.qty, 0);
                     return (
                       <button
                         key={b.id}
                         type="button"
-                        className={`label-box label-box-v2 ${b.tagged ? 'is-tagged' : ''}`}
+                        className={`label-box label-rect ${b.tagged ? 'is-tagged' : ''}`}
                         onClick={() => setOpenTaskId(b.id)}
                       >
-                        <span className="label-box-hole" aria-hidden="true" />
-                        <div className="label-box-top">
-                          <span className="label-box-num">{b.billNumber}</span>
-                          {totalItems > 0 ? (
-                            <span className={`label-step-chip ${b.tagged ? 'done' : ''}`}>
-                              {checkedItems}/{totalItems}
-                            </span>
-                          ) : null}
+                        <div className="label-rect-head">
+                          <span className="label-rect-num">{b.billNumber}</span>
+                          <span className={`label-rect-count ${b.tagged ? 'done' : ''}`}>
+                            {totalLabels}
+                          </span>
                         </div>
-                        <span className="label-box-name">{b.customerName}</span>
-                        <div className="tag-mini-row">{summarizePills(b.items)}</div>
-                        <div className="label-card-footer">
-                          <div className="label-card-bar">
-                            <span
-                              className="label-card-bar-fill"
-                              style={{ width: `${b.tagged ? 100 : pct}%` }}
-                            />
-                          </div>
-                          {ord?.dueNice ? (
-                            <span className="label-card-due">{ord.dueNice}</span>
-                          ) : null}
+                        <div className="label-rect-items">
+                          {b.items.map((it) => (
+                            <div
+                              key={it.id}
+                              className={`label-rect-row ${it.checked ? 'checked' : ''}`}
+                            >
+                              <span className="label-rect-qty">{it.qty}</span>
+                              <span className="label-rect-name">{it.itemName}</span>
+                            </div>
+                          ))}
                         </div>
                       </button>
                     );

@@ -116,6 +116,7 @@ export function BillingView({
   const pressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const longPressedRef = useRef(false);
   const sheetDragStartY = useRef<number | null>(null);
+  const barSwipeStartY = useRef<number | null>(null);
   const phoneInputRef = useRef<HTMLInputElement | null>(null);
 
   const priceLookup = useMemo(() => {
@@ -384,9 +385,6 @@ export function BillingView({
                   onContextMenu={(e) => e.preventDefault()}
                 >
                   {cnt > 0 ? <span className="garment-badge">{cnt}</span> : null}
-                  <span className="garment-icon-well">
-                    <PosIcon name={g.iconKey} size={27} color="currentColor" strokeWidth={1.9} />
-                  </span>
                   <span className="garment-name">{localizedName(g, lang)}</span>
                   <span className="garment-price">{formatInr(pricePaise)}</span>
                 </button>
@@ -854,7 +852,47 @@ export function BillingView({
             {renderPicker()}
           </div>
 
-          <div className="summary-bar">
+          <div
+            className="summary-bar"
+            role="button"
+            tabIndex={0}
+            aria-label={t.viewBill}
+            onClick={() => {
+              setSheetOpen(true);
+              setSheetExpanded(false);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                setSheetOpen(true);
+                setSheetExpanded(false);
+              }
+            }}
+            onPointerDown={(e) => {
+              barSwipeStartY.current = e.clientY;
+            }}
+            onPointerUp={(e) => {
+              if (barSwipeStartY.current === null) return;
+              const dy = e.clientY - barSwipeStartY.current;
+              barSwipeStartY.current = null;
+              if (dy < -20) {
+                setSheetOpen(true);
+                setSheetExpanded(true);
+              }
+            }}
+            onTouchStart={(e) => {
+              if (e.touches[0]) barSwipeStartY.current = e.touches[0].clientY;
+            }}
+            onTouchEnd={(e) => {
+              if (barSwipeStartY.current === null || !e.changedTouches[0]) return;
+              const dy = e.changedTouches[0].clientY - barSwipeStartY.current;
+              barSwipeStartY.current = null;
+              if (dy < -20) {
+                setSheetOpen(true);
+                setSheetExpanded(true);
+              }
+            }}
+          >
             <div className="summary-left">
               <span className="summary-count">
                 {totals.totalQty ? `${totals.totalQty} ${t.items}` : t.tapHint}
@@ -866,15 +904,18 @@ export function BillingView({
                 type="button"
                 className="btn-clear-lg"
                 disabled={totals.totalQty === 0 && !custName && !custPhone}
-                onClick={resetDraft}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  resetDraft();
+                }}
               >
                 {t.clear}
               </button>
               <button
                 type="button"
                 className="btn-view-lg"
-                disabled={totals.totalQty === 0}
-                onClick={() => {
+                onClick={(e) => {
+                  e.stopPropagation();
                   setSheetOpen(true);
                   setSheetExpanded(false);
                 }}
