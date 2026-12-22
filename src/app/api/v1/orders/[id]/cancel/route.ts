@@ -69,6 +69,10 @@ export async function POST(req: Request, context: { params: Promise<{ id: string
       }
     });
 
+    await tx.labelTask.deleteMany({
+      where: { shopId: session.shopId, orderId: existing.id }
+    });
+
     await tx.auditLog.create({
       data: {
         shopId: session.shopId,

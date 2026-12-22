@@ -59,6 +59,7 @@ export function PosApp({ initialBootstrap }: PosAppProps) {
   const [reportsModalOpen, setReportsModalOpen] = useState(false);
   const [printOrder, setPrintOrder] = useState<OrderDto | null>(null);
   const [commandOpen, setCommandOpen] = useState(false);
+  const [hydrating, setHydrating] = useState(false);
 
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
@@ -71,6 +72,7 @@ export function PosApp({ initialBootstrap }: PosAppProps) {
   }, []);
 
   const refreshBootstrap = useCallback(async () => {
+    setHydrating(true);
     try {
       const res = await fetch('/api/v1/bootstrap', { cache: 'no-store' });
       if (res.status === 401) {
@@ -90,6 +92,8 @@ export function PosApp({ initialBootstrap }: PosAppProps) {
         setData(cached);
         setLang(cached.config.lang);
       }
+    } finally {
+      setHydrating(false);
     }
   }, []);
 
@@ -213,11 +217,50 @@ export function PosApp({ initialBootstrap }: PosAppProps) {
     );
   }, [data]);
 
+  const activeLabelTasks = useMemo(() => {
+    if (!data) return [];
+    const cancelledIds = new Set(
+      data.orders.filter((o) => o.status === 'cancelled').map((o) => o.id)
+    );
+    return data.labelTasks.filter((b) => !cancelledIds.has(b.orderId));
+  }, [data]);
+
   if (!data) {
+    if (hydrating) {
+      return (
+        <div className="app-shell">
+          <div className="topbar-wrap">
+            <div className="topbar-island skeleton-topbar">
+              <div className="skeleton-circle" style={{ width: 44, height: 44 }} />
+              <div className="skeleton-col" style={{ flex: 1 }}>
+                <div className="skeleton-line" style={{ width: '32%', height: 11 }} />
+                <div className="skeleton-line" style={{ width: '54%', height: 15 }} />
+              </div>
+              <div className="skeleton-pill" style={{ width: 116, height: 38 }} />
+            </div>
+          </div>
+          <div className="workspace-shell">
+            <main className="main-area">
+              <div className="view-pad skeleton-grid">
+                <div className="skeleton-row">
+                  <div className="skeleton-pill" style={{ flex: 1, height: 42 }} />
+                  <div className="skeleton-pill" style={{ flex: 1, height: 42 }} />
+                </div>
+                <div className="garment-grid">
+                  {Array.from({ length: 8 }).map((_, i) => (
+                    <div key={i} className="skeleton-card" />
+                  ))}
+                </div>
+              </div>
+            </main>
+          </div>
+        </div>
+      );
+    }
     return <LoginView onLoggedIn={refreshBootstrap} />;
   }
 
-  const pendingTags = data.labelTasks.filter((b) => !b.tagged).length;
+  const pendingTags = activeLabelTasks.filter((b) => !b.tagged).length;
 
   async function handleChangeLang(nextLang: Lang) {
     setLang(nextLang);
@@ -855,121 +898,132 @@ export function PosApp({ initialBootstrap }: PosAppProps) {
 
   return (
     <div className="app-shell">
-      <Topbar
-        shopName={data.shop.name}
-        lang={lang}
-        user={data.user}
-        online={online}
-        syncing={syncing}
-        pendingSyncCount={pendingSyncCount}
-        t={t}
-        onChangeLang={handleChangeLang}
-        onOpenPinSwitch={() => setPinModalOpen(true)}
-        onOpenCommand={() => setCommandOpen(true)}
-        onSyncNow={() => void syncPendingOps()}
-      />
+      {view !== 'settings' ? (
+        <Topbar
+          shopName={data.shop.name}
+          lang={lang}
+          user={data.user}
+          online={online}
+          syncing={syncing}
+          pendingSyncCount={pendingSyncCount}
+          t={t}
+          onChangeLang={handleChangeLang}
+          onOpenPinSwitch={() => setPinModalOpen(true)}
+          onOpenCommand={() => setCommandOpen(true)}
+          onSyncNow={() => void syncPendingOps()}
+        />
+      ) : null}
 
       <div className="workspace-shell">
         <main className="main-area">
-          {view === 'dashboard' ? (
-            <DashboardView
-              orders={data.orders}
-              labelTasks={data.labelTasks}
-              todayIst={data.todayIst}
-              isDesktop={isDesktop}
-              canViewReports={data.user.role === 'owner' || data.user.role === 'manager'}
-              search={dashSearch}
-              searchInputRef={searchInputRef}
-              t={t}
-              onSearchChange={setDashSearch}
-              onOpenOrder={setOpenOrderId}
-              onOpenCustomers={() => setCustomersModalOpen(true)}
-              onOpenReports={() => setReportsModalOpen(true)}
-            />
-          ) : view === 'orders' ? (
-            <OrdersView
-              orders={data.orders}
-              todayIst={data.todayIst}
-              unclaimedReminderDays={data.config.unclaimedReminderDays}
-              isDesktop={isDesktop}
-              openOrderId={openOrderId}
-              shopName={data.shop.name}
-              waTpl={data.config.waTpl}
-              role={data.user.role}
-              t={t}
-              onOpenOrder={setOpenOrderId}
-              onRecordPayment={handleRecordPayment}
-              onMarkUnpaid={handleMarkUnpaid}
-              onToggleDelivered={handleToggleDelivered}
-              onEditOrder={(order) => setEditingOrder(order)}
-              onCancelOrder={handleCancelOrder}
-              onPrintOrder={(order) => setPrintOrder(order)}
-              onNotifyOrder={handleNotifyOrder}
-              onToast={showToast}
-            />
-          ) : view === 'labels' ? (
-            <LabelsView
-              labelTasks={data.labelTasks}
-              services={data.catalog.services}
-              lang={lang}
-              isDesktop={isDesktop}
-              t={t}
-              onToggleLabelItem={handleToggleLabelItem}
-              onSetTaskTagged={handleSetTaskTagged}
-            />
-          ) : view === 'settings' ? (
-            <SettingsView
-              lang={lang}
-              role={data.user.role}
-              user={data.user}
-              shop={data.shop}
-              counter={data.counter}
-              config={data.config}
-              services={data.catalog.services}
-              categories={data.catalog.categories}
-              garments={data.catalog.garments}
-              prices={data.catalog.prices}
-              exportJsonText={exportJsonText}
-              isDesktop={isDesktop}
-              t={t}
-              onChangeLang={handleChangeLang}
-              onUpdatePrice={handleUpdatePrice}
-              onResetDefaultPrices={handleResetDefaultPrices}
-              onSaveSettings={handleSaveSettings}
-              onOpenCatalogManager={() => setCatalogModalOpen(true)}
-              onOpenAuditLog={() => setAuditModalOpen(true)}
-              onOpenPinSwitch={() => setPinModalOpen(true)}
-              onSignOut={async () => {
-                try {
-                  await fetch('/api/v1/auth/logout', {
-                    method: 'POST',
-                    headers: { 'x-csrf-token': data.csrfToken }
-                  });
-                } finally {
-                  setData(null);
-                }
-              }}
-              onRestoreBackup={handleRestoreBackup}
-              onToast={showToast}
-            />
-          ) : (
-            <BillingView
-              lang={lang}
-              isDesktop={isDesktop}
-              shop={data.shop}
-              counter={data.counter}
-              config={data.config}
-              services={data.catalog.services}
-              categories={data.catalog.categories}
-              garments={data.catalog.garments}
-              prices={data.catalog.prices}
-              customers={data.customers}
-              t={t}
-              onGenerateBill={handleGenerateBill}
-              onPrintOrder={(order) => setPrintOrder(order)}
-              onToast={showToast}
-            />
-          )}
+          {hydrating ? (
+            <div className="skeleton-overlay" aria-hidden="true">
+              <div className="skeleton-bar" />
+            </div>
+          ) : null}
+          <div key={view} className="view-stage">
+            {view === 'dashboard' ? (
+              <DashboardView
+                orders={data.orders}
+                labelTasks={activeLabelTasks}
+                todayIst={data.todayIst}
+                isDesktop={isDesktop}
+                canViewReports={data.user.role === 'owner' || data.user.role === 'manager'}
+                search={dashSearch}
+                searchInputRef={searchInputRef}
+                t={t}
+                onSearchChange={setDashSearch}
+                onOpenOrder={setOpenOrderId}
+                onOpenCustomers={() => setCustomersModalOpen(true)}
+                onOpenReports={() => setReportsModalOpen(true)}
+              />
+            ) : view === 'orders' ? (
+              <OrdersView
+                orders={data.orders}
+                todayIst={data.todayIst}
+                unclaimedReminderDays={data.config.unclaimedReminderDays}
+                isDesktop={isDesktop}
+                openOrderId={openOrderId}
+                shopName={data.shop.name}
+                waTpl={data.config.waTpl}
+                role={data.user.role}
+                t={t}
+                onOpenOrder={setOpenOrderId}
+                onRecordPayment={handleRecordPayment}
+                onMarkUnpaid={handleMarkUnpaid}
+                onToggleDelivered={handleToggleDelivered}
+                onEditOrder={(order) => setEditingOrder(order)}
+                onCancelOrder={handleCancelOrder}
+                onPrintOrder={(order) => setPrintOrder(order)}
+                onNotifyOrder={handleNotifyOrder}
+                onToast={showToast}
+              />
+            ) : view === 'labels' ? (
+              <LabelsView
+                labelTasks={activeLabelTasks}
+                orders={data.orders}
+                todayIst={data.todayIst}
+                services={data.catalog.services}
+                lang={lang}
+                isDesktop={isDesktop}
+                t={t}
+                onToggleLabelItem={handleToggleLabelItem}
+                onSetTaskTagged={handleSetTaskTagged}
+              />
+            ) : view === 'settings' ? (
+              <SettingsView
+                lang={lang}
+                role={data.user.role}
+                user={data.user}
+                shop={data.shop}
+                counter={data.counter}
+                config={data.config}
+                services={data.catalog.services}
+                categories={data.catalog.categories}
+                garments={data.catalog.garments}
+                prices={data.catalog.prices}
+                exportJsonText={exportJsonText}
+                isDesktop={isDesktop}
+                t={t}
+                onChangeLang={handleChangeLang}
+                onUpdatePrice={handleUpdatePrice}
+                onResetDefaultPrices={handleResetDefaultPrices}
+                onSaveSettings={handleSaveSettings}
+                onOpenCatalogManager={() => setCatalogModalOpen(true)}
+                onOpenAuditLog={() => setAuditModalOpen(true)}
+                onOpenPinSwitch={() => setPinModalOpen(true)}
+                onSignOut={async () => {
+                  try {
+                    await fetch('/api/v1/auth/logout', {
+                      method: 'POST',
+                      headers: { 'x-csrf-token': data.csrfToken }
+                    });
+                  } finally {
+                    setData(null);
+                  }
+                }}
+                onRestoreBackup={handleRestoreBackup}
+                onToast={showToast}
+              />
+            ) : (
+              <BillingView
+                lang={lang}
+                isDesktop={isDesktop}
+                shop={data.shop}
+                counter={data.counter}
+                config={data.config}
+                services={data.catalog.services}
+                categories={data.catalog.categories}
+                garments={data.catalog.garments}
+                prices={data.catalog.prices}
+                customers={data.customers}
+                t={t}
+                onGenerateBill={handleGenerateBill}
+                onPrintOrder={(order) => setPrintOrder(order)}
+                onToast={showToast}
+              />
+            )}
+          </div>
         </main>
 
         <BottomNav view={view} pendingTags={pendingTags} t={t} onSelect={setView} />

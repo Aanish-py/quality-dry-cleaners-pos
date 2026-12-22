@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { PosIcon } from '@/components/PosIcons';
 import type { OrderDto, PaymentMode, UserRole } from '@/types/pos';
-import type { Translations } from '@/lib/i18n/translations';
-import { formatInr, paiseToRupeesNumber, rupeesToPaise } from '@/lib/money';
-import { formatIstDateTime, addDaysToIstIso } from '@/lib/dates';
+import { TT, type Translations } from '@/lib/i18n/translations';
+import { formatInr } from '@/lib/money';
+import { formatIstDateTime, addDaysToIstIso, groupByIstDate } from '@/lib/dates';
+import { useHoldPress } from '@/lib/useHoldPress';
 import { ReceiptBox } from './ReceiptBox';
 import { buildWaMeUrl, formatReadyTemplate } from '@/lib/whatsapp/adapter';
 import { handleReceiptPhotoAction } from '@/lib/receipt-image';
@@ -50,8 +51,10 @@ export function OrdersView({
   onToast
 }: OrdersViewProps) {
   const [filter, setFilter] = useState<'active' | 'history' | 'overdue' | 'cancelled'>('active');
+  const [search, setSearch] = useState('');
   const [page, setPage] = useState(0);
   const [busy, setBusy] = useState(false);
+  const holdPress = useHoldPress();
 
   const activeOrders = orders.filter((o) => o.status !== 'delivered' && o.status !== 'cancelled');
   const historyOrders = orders.filter((o) => o.status === 'delivered');
@@ -59,7 +62,7 @@ export function OrdersView({
   const unclaimedCutoff = addDaysToIstIso(todayIst, -unclaimedReminderDays);
   const cancelledOrders = orders.filter((o) => o.status === 'cancelled');
 
-  const list =
+  const rawList =
     filter === 'history'
       ? historyOrders
       : filter === 'overdue'
@@ -68,10 +71,29 @@ export function OrdersView({
           ? cancelledOrders
           : activeOrders;
 
+  const q = search.trim().toLowerCase();
+  const list = q
+    ? rawList.filter(
+        (o) =>
+          o.billNumber.toLowerCase().includes(q) ||
+          o.customerName.toLowerCase().includes(q) ||
+          o.customerPhone.includes(q)
+      )
+    : rawList;
+
   const perPage = isDesktop ? 12 : 9;
   const totalPages = Math.max(1, Math.ceil(list.length / perPage));
   const safePage = page >= totalPages ? 0 : page;
   const pageItems = list.slice(safePage * perPage, (safePage + 1) * perPage);
+
+  const groupedActive =
+    filter === 'active'
+      ? groupByIstDate(pageItems, (o) => o.businessDate, todayIst, {
+          today: t.todayLbl,
+          yesterday: t.yesterdayLbl,
+          older: t.olderDatesLbl
+        })
+      : [{ key: 'all', label: '', items: pageItems }];
 
   const openOrder = openOrderId ? (orders.find((o) => o.id === openOrderId) ?? null) : null;
 
@@ -135,50 +157,91 @@ export function OrdersView({
           ) : null}
         </div>
 
-        <div className="orders-grid-3">
-          {pageItems.length ? (
-            pageItems.map((o) => {
-              const isHist = o.status === 'delivered';
-              const isCancelled = o.status === 'cancelled';
-              const isOverdue = !isHist && !isCancelled && o.dueDate < todayIst;
-              const pcs = o.lines.reduce((sum, l) => sum + l.qty, 0);
-              return (
-                <button
-                  key={o.id}
-                  type="button"
-                  className={`order-tile ${isHist ? 'is-hist' : ''} ${isCancelled ? 'is-cancelled' : ''} ${isOverdue ? 'is-overdue' : ''}`}
-                  onClick={() => onOpenOrder(o.id)}
-                >
-                  <div className="order-tile-top">
-                    <span className="order-tile-num">{o.billNumber}</span>
-                    {pcs > 0 ? (
-                      <span className="order-tile-pcs">
-                        {pcs} {pcs === 1 && t.items === 'items' ? 'item' : t.items}
-                      </span>
-                    ) : null}
-                  </div>
-                  <span className="order-tile-name">{o.customerName}</span>
-                  <div className="order-tile-foot">
-                    <span
-                      className={`order-tile-amt ${o.paymentStatus !== 'paid' ? 'unpaid' : ''}`}
-                    >
-                      {formatInr(o.totalPaise)}
-                    </span>
-                    <span
-                      className={`order-tile-due ${
-                        isCancelled ? 'cancelled' : isHist ? 'done' : isOverdue ? 'overdue' : ''
-                      }`}
-                    >
-                      {isCancelled ? t.cancelled : isHist ? t.delivered : o.dueNice}
-                    </span>
-                  </div>
-                </button>
-              );
-            })
-          ) : (
-            <div className="empty-box">{t.noOrders}</div>
-          )}
+        <div className="orders-toolbar">
+          <div className="search-wrap">
+            <span className="search-icon" aria-hidden="true">
+              <PosIcon name="search" size={17} />
+            </span>
+            <input
+              id="orders-search"
+              className="search-inp"
+              type="search"
+              placeholder={t.searchOrdersPh}
+              aria-label={t.searchOrdersPh}
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(0);
+              }}
+            />
+          </div>
         </div>
+
+        {pageItems.length ? (
+          <div className="date-groups-stack">
+            {groupedActive.map((grp) => (
+              <section key={grp.key} className="date-section">
+                {grp.label ? (
+                  <div className="date-separator">
+                    <span className="date-sep-label">{grp.label}</span>
+                    <span className="date-sep-line" aria-hidden="true" />
+                    <span className="date-sep-count">{grp.items.length}</span>
+                  </div>
+                ) : null}
+                <div className="orders-grid-3">
+                  {grp.items.map((o) => {
+                    const isHist = o.status === 'delivered';
+                    const isCancelled = o.status === 'cancelled';
+                    const isOverdue = !isHist && !isCancelled && o.dueDate < todayIst;
+                    const pcs = o.lines.reduce((sum, l) => sum + l.qty, 0);
+                    return (
+                      <button
+                        key={o.id}
+                        type="button"
+                        className={`order-tile ${isHist ? 'is-hist' : ''} ${isCancelled ? 'is-cancelled' : ''} ${isOverdue ? 'is-overdue' : ''}`}
+                        {...holdPress.getHandlers(() => onOpenOrder(o.id))}
+                      >
+                        <div className="order-tile-top">
+                          <span className="order-tile-num">{o.billNumber}</span>
+                          {pcs > 0 ? (
+                            <span className="order-tile-pcs">
+                              {pcs} {pcs === 1 && t.items === 'items' ? 'item' : t.items}
+                            </span>
+                          ) : null}
+                        </div>
+                        <span className="order-tile-name">{o.customerName}</span>
+                        <div className="order-tile-foot">
+                          <span
+                            className={`order-tile-amt ${o.paymentStatus !== 'paid' ? 'unpaid' : ''}`}
+                          >
+                            {formatInr(o.totalPaise)}
+                          </span>
+                          <span
+                            className={`order-tile-due ${
+                              isCancelled
+                                ? 'cancelled'
+                                : isHist
+                                  ? 'done'
+                                  : isOverdue
+                                    ? 'overdue'
+                                    : ''
+                            }`}
+                          >
+                            {isCancelled ? t.cancelled : isHist ? t.paid : o.dueNice}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+            ))}
+          </div>
+        ) : (
+          <div className="orders-grid-3">
+            <div className="empty-box">{t.noOrders}</div>
+          </div>
+        )}
 
         <div className="pager">
           <button
@@ -301,16 +364,9 @@ export function OrderDetailModal({
   const isCancelled = order.status === 'cancelled';
   const canCancel = role === 'owner' || role === 'manager';
 
-  const [payRupeesStr, setPayRupeesStr] = useState(() =>
-    String(paiseToRupeesNumber(order.balancePaise))
-  );
   const [cancelPromptOpen, setCancelPromptOpen] = useState(false);
   const [cancelReason, setCancelReason] = useState('');
   const [photoBusy, setPhotoBusy] = useState(false);
-
-  useEffect(() => {
-    setPayRupeesStr(String(paiseToRupeesNumber(order.balancePaise)));
-  }, [order.balancePaise, order.id]);
 
   const waUrl = buildWaMeUrl(order.customerPhone, formatReadyTemplate(waTpl, order, shopName));
   const modeLabel = (m: PaymentMode) => t[m.toLowerCase() as 'cash' | 'upi' | 'card'] || m;
@@ -345,7 +401,7 @@ export function OrderDetailModal({
             </div>
           ) : null}
 
-          <ReceiptBox order={order} t={t} />
+          <ReceiptBox order={order} t={TT.en} />
 
           {!isCancelled ? (
             <div className="pay-box">
@@ -383,26 +439,13 @@ export function OrderDetailModal({
 
               {order.paymentStatus !== 'paid' ? (
                 <>
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: 8
-                    }}
-                  >
-                    <label className="lbl" style={{ margin: 0 }} htmlFor="partial-pay-amt">
-                      {t.payAmtLbl}
-                    </label>
-                    <input
-                      id="partial-pay-amt"
-                      className="rate-inp"
-                      style={{ width: 92 }}
-                      type="number"
-                      inputMode="numeric"
-                      value={payRupeesStr}
-                      onChange={(e) => setPayRupeesStr(e.target.value)}
-                    />
+                  <div className="auto-collect-row">
+                    <span className="lbl" style={{ margin: 0 }}>
+                      {t.autoCollectLbl}
+                    </span>
+                    <span id="partial-pay-amt" className="auto-collect-pill">
+                      {formatInr(order.balancePaise)}
+                    </span>
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>
                     {(['Cash', 'UPI', 'Card'] as PaymentMode[]).map((mode) => (
@@ -411,13 +454,8 @@ export function OrderDetailModal({
                         type="button"
                         className="btn-primary"
                         style={{ height: 44, fontSize: 14, padding: '0 6px' }}
-                        disabled={busy || rupeesToPaise(Number(payRupeesStr || 0)) <= 0}
-                        onClick={() =>
-                          onRecordPayment(
-                            mode,
-                            Math.min(order.balancePaise, rupeesToPaise(Number(payRupeesStr || 0)))
-                          )
-                        }
+                        disabled={busy || order.balancePaise <= 0}
+                        onClick={() => onRecordPayment(mode, order.balancePaise)}
                       >
                         {modeLabel(mode)}
                       </button>
@@ -510,7 +548,7 @@ export function OrderDetailModal({
                 disabled={busy || photoBusy}
                 onClick={async () => {
                   setPhotoBusy(true);
-                  await handleReceiptPhotoAction('share', order, t, onToast);
+                  await handleReceiptPhotoAction('share', order, TT.en, onToast);
                   setPhotoBusy(false);
                 }}
               >
@@ -523,7 +561,7 @@ export function OrderDetailModal({
                 disabled={busy || photoBusy}
                 onClick={async () => {
                   setPhotoBusy(true);
-                  await handleReceiptPhotoAction('download', order, t, onToast);
+                  await handleReceiptPhotoAction('download', order, TT.en, onToast);
                   setPhotoBusy(false);
                 }}
               >
@@ -546,7 +584,12 @@ export function OrderDetailModal({
               className={isHist ? 'btn-outline' : 'btn-primary'}
               style={{ width: '100%' }}
               disabled={busy}
-              onClick={onToggleDelivered}
+              onClick={async () => {
+                if (!isHist && order.paymentStatus !== 'paid' && order.balancePaise > 0) {
+                  await onRecordPayment('Cash', order.balancePaise);
+                }
+                await onToggleDelivered();
+              }}
             >
               {isHist ? t.moveToActive : t.moveToHistory}
             </button>

@@ -88,3 +88,56 @@ export function getCounterScope(
   const fyStart = month >= 4 ? year : year - 1;
   return `FY${fyStart}-${String(fyStart + 1).slice(-2)}`;
 }
+
+export interface DateGroup<T> {
+  key: string;
+  label: string;
+  items: T[];
+}
+
+/**
+ * Groups items into Today, Yesterday, and Older dates (or per-date sections when exactOlder=true)
+ * in shop IST calendar order.
+ */
+export function groupByIstDate<T>(
+  items: T[],
+  getIsoDate: (item: T) => string,
+  todayIst: string,
+  labels: { today: string; yesterday: string; older: string },
+  exactOlder = false
+): DateGroup<T>[] {
+  const yesterdayIst = addDaysToIstIso(todayIst, -1);
+  const buckets = new Map<string, DateGroup<T>>();
+
+  for (const item of items) {
+    const rawIso = getIsoDate(item) || '';
+    const iso = /^\d{4}-\d{2}-\d{2}$/.test(rawIso)
+      ? rawIso
+      : toIstDateIso(new Date(rawIso || Date.now()));
+    let key: string;
+    let label: string;
+
+    if (iso === todayIst) {
+      key = `today:${iso}`;
+      label = labels.today;
+    } else if (iso === yesterdayIst) {
+      key = `yesterday:${iso}`;
+      label = labels.yesterday;
+    } else if (exactOlder) {
+      key = `date:${iso}`;
+      label = formatNiceIstDate(iso) || labels.older;
+    } else {
+      key = 'older';
+      label = labels.older;
+    }
+
+    const group = buckets.get(key);
+    if (group) {
+      group.items.push(item);
+    } else {
+      buckets.set(key, { key, label, items: [item] });
+    }
+  }
+
+  return Array.from(buckets.values());
+}

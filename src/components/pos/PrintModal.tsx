@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import QRCode from 'qrcode';
 import { PosIcon } from '@/components/PosIcons';
 import type { OrderDto } from '@/types/pos';
-import type { Translations } from '@/lib/i18n/translations';
+import { TT, type Translations } from '@/lib/i18n/translations';
 import { formatInr } from '@/lib/money';
 
 export type PrintFormat = '58mm' | '80mm' | 'a4' | 'stickers';
@@ -63,6 +63,7 @@ export function PrintModal({ order, t, onClose }: PrintModalProps) {
 
   if (!order) return null;
 
+  const billT = TT.en;
   const isThermal = format === '58mm' || format === '80mm';
   const gstHalfPaise = Math.round(order.gstPaise / 2);
   const gstOtherHalfPaise = order.gstPaise - gstHalfPaise;
@@ -133,7 +134,7 @@ export function PrintModal({ order, t, onClose }: PrintModalProps) {
                 {order.customerPhone ? <div>Mob: {order.customerPhone}</div> : null}
                 <div>
                   <b>
-                    {t.readyBy}: {order.dueNice}
+                    {billT.readyBy}: {order.dueNice}
                   </b>
                 </div>
                 <div className="thermal-hr" />
@@ -152,18 +153,18 @@ export function PrintModal({ order, t, onClose }: PrintModalProps) {
                 ))}
                 <div className="thermal-hr" />
                 <div className="thermal-kv">
-                  <span>{t.subtotal}</span>
+                  <span>{billT.subtotal}</span>
                   <span>{formatInr(order.subtotalPaise)}</span>
                 </div>
                 {order.expressSurchargePaise > 0 ? (
                   <div className="thermal-kv">
-                    <span>{t.express}</span>
+                    <span>{billT.express}</span>
                     <span>+{formatInr(order.expressSurchargePaise)}</span>
                   </div>
                 ) : null}
                 {order.discountPaise > 0 ? (
                   <div className="thermal-kv">
-                    <span>{t.discount}</span>
+                    <span>{billT.discount}</span>
                     <span>-{formatInr(order.discountPaise)}</span>
                   </div>
                 ) : null}
@@ -174,15 +175,15 @@ export function PrintModal({ order, t, onClose }: PrintModalProps) {
                   </div>
                 ) : null}
                 <div className="thermal-kv thermal-grand">
-                  <span>{t.total}</span>
+                  <span>{billT.total}</span>
                   <span>{formatInr(order.totalPaise)}</span>
                 </div>
                 <div className="thermal-kv">
-                  <span>{t.paid}</span>
+                  <span>{billT.paid}</span>
                   <span>{formatInr(order.paidPaise)}</span>
                 </div>
                 <div className="thermal-kv">
-                  <span>{t.balanceDue}</span>
+                  <span>{billT.balanceDue}</span>
                   <span>{formatInr(order.balancePaise)}</span>
                 </div>
                 {qrDataUrl ? (
@@ -219,7 +220,7 @@ export function PrintModal({ order, t, onClose }: PrintModalProps) {
                     </div>
                     <div>Date: {order.createdNice}</div>
                     <div>
-                      {t.readyBy}: <b>{order.dueNice}</b>
+                      {billT.readyBy}: <b>{order.dueNice}</b>
                     </div>
                   </div>
                 </div>
@@ -272,18 +273,18 @@ export function PrintModal({ order, t, onClose }: PrintModalProps) {
 
                   <div className="a4-totals">
                     <div className="thermal-kv">
-                      <span>{t.subtotal}</span>
+                      <span>{billT.subtotal}</span>
                       <span>{formatInr(order.subtotalPaise)}</span>
                     </div>
                     {order.expressSurchargePaise > 0 ? (
                       <div className="thermal-kv">
-                        <span>{t.express}</span>
+                        <span>{billT.express}</span>
                         <span>+{formatInr(order.expressSurchargePaise)}</span>
                       </div>
                     ) : null}
                     {order.discountPaise > 0 ? (
                       <div className="thermal-kv">
-                        <span>{t.discount}</span>
+                        <span>{billT.discount}</span>
                         <span>−{formatInr(order.discountPaise)}</span>
                       </div>
                     ) : null}
@@ -300,15 +301,15 @@ export function PrintModal({ order, t, onClose }: PrintModalProps) {
                       </>
                     ) : null}
                     <div className="thermal-kv thermal-grand">
-                      <span>{t.total}</span>
+                      <span>{billT.total}</span>
                       <span>{formatInr(order.totalPaise)}</span>
                     </div>
                     <div className="thermal-kv">
-                      <span>{t.paid}</span>
+                      <span>{billT.paid}</span>
                       <span>{formatInr(order.paidPaise)}</span>
                     </div>
                     <div className="thermal-kv">
-                      <span>{t.balanceDue}</span>
+                      <span>{billT.balanceDue}</span>
                       <span>{formatInr(order.balancePaise)}</span>
                     </div>
                   </div>

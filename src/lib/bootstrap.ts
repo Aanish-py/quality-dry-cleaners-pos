@@ -42,7 +42,7 @@ export async function loadShopBootstrap(
       }
     }),
     prisma.labelTask.findMany({
-      where: { shopId },
+      where: { shopId, order: { status: { not: 'cancelled' } } },
       orderBy: { createdAt: 'desc' },
       take: 200,
       include: { items: true }

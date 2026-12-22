@@ -139,6 +139,7 @@ export function serializeLabelTask(lt: LabelTaskWithItems) {
     customerName: lt.customerName,
     tagged: lt.tagged,
     taggedAt: lt.taggedAt ? lt.taggedAt.toISOString() : null,
+    createdAt: lt.createdAt.toISOString(),
     updatedAt: lt.updatedAt.toISOString(),
     items: lt.items.map((it) => ({
       id: it.id,

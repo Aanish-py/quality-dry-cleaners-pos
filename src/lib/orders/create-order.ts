@@ -4,7 +4,7 @@ import { allocateNextBillNumber } from './bill-counter';
 import { parsePosConfig, serializeLabelTask, serializeOrder } from './serializer';
 import { addDaysIst, todayIstIso } from '@/lib/dates';
 import { calculateBillTotals, computePaymentStatus } from '@/lib/money';
-import { isoDateSchema, optionalPhoneSchema, safeText } from '@/lib/validation/common';
+import { isoDateSchema, requiredPhoneSchema, safeText } from '@/lib/validation/common';
 
 export const createOrderLineSchema = z.object({
   garmentId: z.string().min(1).nullable().optional(),
@@ -19,7 +19,7 @@ export const createOrderLineSchema = z.object({
 export const createOrderSchema = z.object({
   clientUuid: z.string().min(8).max(80).optional(),
   customerName: safeText(80).optional().default(''),
-  customerPhone: optionalPhoneSchema.optional().default(''),
+  customerPhone: requiredPhoneSchema,
   dueDays: z.number().int().min(1).max(30).optional(),
   dueDate: isoDateSchema.optional(),
   express: z.boolean().default(false),
@@ -85,7 +85,8 @@ export async function createOrderInTx(
   }
 
   const config = parsePosConfig(settingRow?.valueJson);
-  const lang = input.lang ?? config.lang;
+  // Generated bills always use English snapshots regardless of app UI language
+  const billLang = 'en' as const;
   const svcMap = new Map(services.map((s) => [s.id, s]));
   const garmentMap = new Map(garments.map((g) => [g.id, g]));
 
@@ -99,15 +100,8 @@ export async function createOrderInTx(
       throw new Error(`INVALID_GARMENT:${line.garmentId}`);
     }
 
-    const garmentNameSnap = garment
-      ? lang === 'mr'
-        ? garment.nameMr
-        : lang === 'hi'
-          ? garment.nameHi
-          : garment.nameEn
-      : line.customName?.trim() || 'Custom item';
-
-    const serviceNameSnap = lang === 'mr' ? svc.nameMr : lang === 'hi' ? svc.nameHi : svc.nameEn;
+    const garmentNameSnap = garment ? garment.nameEn : line.customName?.trim() || 'Custom item';
+    const serviceNameSnap = svc.nameEn;
 
     return {
       garmentId: garment ? garment.id : null,
@@ -142,7 +136,7 @@ export async function createOrderInTx(
     }
   }
 
-  const customerName = input.customerName.trim() || WALK_IN_LABEL[lang];
+  const customerName = input.customerName.trim() || WALK_IN_LABEL[billLang];
   const customerPhone = input.customerPhone.trim();
 
   let customerId: string | null = null;
