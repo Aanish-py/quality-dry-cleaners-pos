@@ -1,0 +1,2942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Quality Dry Cleaners</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0F232E;
+      --navy-soft: #1B3644;
+      --bg: #EEF3F6;
+      --surface: #FFFFFF;
+      --border: #D5E0E6;
+      --border-input: #B9C9D2;
+      --text: #0F232E;
+      --muted: #5A6F7B;
+      --accent: #0A7B83;
+      --accent-dark: #075B61;
+      --accent-soft: #E3F4F5;
+      --green: #16A34A;
+      --green-dark: #15803D;
+      --green-soft: #DCFCE7;
+      --red: #DC2626;
+      --red-dark: #B91C1C;
+      --red-soft: #FEE2E2;
+      --purple: #6D28D9;
+      --purple-soft: #EDE9FE;
+      --amber: #D97706;
+      --amber-soft: #FEF3C7;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+      background: #CBD5DC;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: var(--text);
+    }
+
+    input, textarea, select {
+      user-select: text;
+      font-family: inherit;
+    }
+
+    button {
+      font-family: inherit;
+      border: none;
+      background: none;
+      cursor: pointer;
+      color: inherit;
+      padding: 0;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      height: 100dvh;
+      margin: 0 auto;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 0 40px rgba(15, 35, 46, 0.18);
+    }
+
+    /* ============================
+       Top Bar
+       ============================ */
+    .topbar {
+      flex-shrink: 0;
+      height: 54px;
+      background: var(--navy);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 16.5px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lang-switch {
+      flex-shrink: 0;
+      display: flex;
+      background: var(--navy-soft);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #CBD5E1;
+      transition: all 0.15s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    /* ============================
+       Main View Container
+       ============================ */
+    .main-area {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .view {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .view-pad {
+      flex: 1;
+      min-height: 0;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow: hidden;
+    }
+
+    /* ============================
+       Dashboard
+       ============================ */
+    .stats-grid {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.15;
+    }
+
+    .stat-lbl {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .search-inp {
+      flex-shrink: 0;
+      width: 100%;
+      height: 44px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-input);
+      background: var(--surface);
+      padding: 0 12px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--navy);
+      outline: none;
+    }
+
+    .search-inp:focus {
+      border-color: var(--green);
+    }
+
+    .dash-list {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .dash-row {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .dash-token {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      background: var(--navy);
+      color: #fff;
+      padding: 5px 9px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .dash-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .dash-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--navy);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dash-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .dash-amt {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--navy);
+      text-align: right;
+    }
+
+    /* ============================
+       New Bill (POS)
+       ============================ */
+    .pos-top-row {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .cust-inline-inp {
+      width: 100%;
+      height: 46px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-input);
+      background: var(--surface);
+      padding: 0 12px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--navy);
+      outline: none;
+    }
+
+    .cust-inline-inp:focus {
+      border-color: var(--green);
+    }
+
+    .svc-row {
+      flex-shrink: 0;
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 1px;
+    }
+
+    .svc-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .svc-chip {
+      flex-shrink: 0;
+      height: 46px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--navy);
+      font-size: 14.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .svc-chip.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #fff;
+    }
+
+    .cat-row {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .cat-tab {
+      height: 42px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--navy);
+      font-size: 13.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 0 4px;
+    }
+
+    .cat-tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .garment-area {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      overflow: hidden;
+    }
+
+    .garment-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-auto-rows: 1fr;
+      gap: 7px;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+
+    .garment-grid::-webkit-scrollbar {
+      display: none;
+    }
+
+    .garment-tile {
+      position: relative;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 92px;
+      transition: transform 0.08s ease, border-color 0.12s ease;
+    }
+
+    .garment-tile:active {
+      transform: scale(0.96);
+      border-color: var(--green);
+      background: var(--green-soft);
+    }
+
+    .garment-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--navy);
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    .garment-price {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--accent-dark);
+    }
+
+    .garment-badge {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--green);
+      color: #fff;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(22, 163, 74, 0.35);
+    }
+
+    .custom-bar-btn {
+      flex-shrink: 0;
+      width: 100%;
+      height: 44px;
+      border-radius: 12px;
+      border: 2px dashed var(--accent);
+      background: #F4FBFC;
+      color: var(--accent-dark);
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* ============================
+       Bottom Summary Bar (New bill)
+       ============================ */
+    .summary-bar {
+      flex-shrink: 0;
+      background: var(--surface);
+      border-top: 2px solid var(--border);
+      padding: 9px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .summary-left {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .summary-count {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .summary-total {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.05;
+    }
+
+    .summary-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-clear-lg {
+      height: 50px;
+      padding: 0 18px;
+      border-radius: 12px;
+      background: var(--red-soft);
+      border: 1.5px solid #FCA5A5;
+      color: var(--red);
+      font-size: 15.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .btn-view-lg {
+      height: 50px;
+      padding: 0 22px;
+      border-radius: 12px;
+      background: var(--green);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(22, 163, 74, 0.25);
+    }
+
+    .btn-view-lg:active {
+      background: var(--green-dark);
+    }
+
+    /* ============================
+       Segmented Toggle (Labels / Orders / Settings)
+       ============================ */
+    .seg-toggle {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #DCE5EA;
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .seg-btn {
+      height: 44px;
+      border-radius: 9px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--muted);
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--navy);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(15, 35, 46, 0.2);
+    }
+
+    /* ============================
+       Labels 4x4 Grid
+       ============================ */
+    .labels-grid-4 {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    .label-box {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .label-box.is-tagged {
+      background: var(--green-soft);
+      border-color: #86EFAC;
+    }
+
+    .label-box:active {
+      transform: scale(0.95);
+    }
+
+    .label-box-num {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1;
+    }
+
+    .label-box-name {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tag-mini-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .tag-pill {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 6px;
+      line-height: 1.1;
+    }
+
+    .tag-dc {
+      background: var(--purple-soft);
+      color: var(--purple);
+    }
+
+    .tag-rp {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+
+    /* ============================
+       Orders 3x3 Grid
+       ============================ */
+    .orders-grid-3 {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .order-tile {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .order-tile.is-hist {
+      background: #F4F7F9;
+    }
+
+    .order-tile:active {
+      transform: scale(0.95);
+      border-color: var(--green);
+    }
+
+    .order-tile-num {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.05;
+    }
+
+    .order-tile-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy);
+      width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .order-tile-amt {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--green-dark);
+      line-height: 1;
+    }
+
+    .order-tile-due {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .order-tile-due.done {
+      background: var(--green-soft);
+      color: var(--green-dark);
+    }
+
+    .empty-box {
+      grid-column: 1 / -1;
+      grid-row: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.55);
+      border: 1.5px dashed var(--border-input);
+      border-radius: 14px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    /* ============================
+       Pagination
+       ============================ */
+    .pager {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .pager-btn {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      color: var(--navy);
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    /* ============================
+       Settings Tab
+       ============================ */
+    .settings-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-bottom: 4px;
+    }
+
+    .settings-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .price-row {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .price-row-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .price-row-name {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--navy);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .price-inp-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .price-inp {
+      width: 84px;
+      height: 42px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-input);
+      background: #F8FAFC;
+      text-align: center;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--navy);
+      outline: none;
+    }
+
+    .price-inp:focus {
+      border-color: var(--green);
+      background: #fff;
+    }
+
+    /* ============================
+       Bottom Navigation Bar
+       ============================ */
+    .bottom-nav {
+      flex-shrink: 0;
+      height: 64px;
+      background: var(--surface);
+      border-top: 1.5px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 3px 3px;
+    }
+
+    .bottom-nav button {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      border-radius: 10px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .bottom-nav button.active {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+
+    .nav-badge {
+      position: absolute;
+      top: 4px;
+      right: 12px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--red);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ============================
+       Slide-Up Sheet (Bill drawer)
+       ============================ */
+    .overlay-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 35, 46, 0.55);
+      z-index: 50;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 480px;
+      height: 55dvh;
+      max-height: 100dvh;
+      background: var(--surface);
+      border-radius: 22px 22px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: height 0.2s ease;
+    }
+
+    .sheet.expanded {
+      height: 98dvh;
+      border-radius: 14px 14px 0 0;
+    }
+
+    .sheet-handle-wrap {
+      flex-shrink: 0;
+      padding: 10px 0 4px;
+      display: flex;
+      justify-content: center;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .sheet-handle {
+      width: 46px;
+      height: 5px;
+      border-radius: 999px;
+      background: #CBD5E1;
+    }
+
+    .sheet-header {
+      flex-shrink: 0;
+      padding: 6px 14px 10px;
+      border-bottom: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      touch-action: none;
+    }
+
+    .sheet-header h2 {
+      margin: 0;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .close-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: #EEF3F6;
+      color: var(--navy);
+      font-size: 20px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .sheet-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sheet-footer {
+      flex-shrink: 0;
+      padding: 10px 14px 14px;
+      border-top: 1.5px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: var(--surface);
+    }
+
+    /* ============================
+       Centered Pop-Up Modals
+       ============================ */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 35, 46, 0.6);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 410px;
+      max-height: 88dvh;
+      background: var(--surface);
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+    }
+
+    .modal-head {
+      flex-shrink: 0;
+      padding: 12px 14px;
+      border-bottom: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .modal-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-foot {
+      flex-shrink: 0;
+      padding: 12px 14px;
+      border-top: 1.5px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* ============================
+       Bill Line Items & Controls
+       ============================ */
+    .line-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .line-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .step-minus {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--red-soft);
+      border: 1.5px solid #FCA5A5;
+      color: var(--red);
+      font-size: 22px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step-plus {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--green-soft);
+      border: 1.5px solid #86EFAC;
+      color: var(--green-dark);
+      font-size: 22px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step-val {
+      min-width: 24px;
+      text-align: center;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .line-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .line-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .line-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .rate-inp {
+      width: 68px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1.5px dashed var(--border-input);
+      text-align: center;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--navy);
+      outline: none;
+    }
+
+    .line-amt {
+      min-width: 58px;
+      text-align: right;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .day-chips {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+    }
+
+    .day-chip {
+      height: 44px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .day-chip.active {
+      background: var(--green);
+      border-color: var(--green);
+      color: #fff;
+    }
+
+    .quick-qty-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .quick-qty-btn {
+      height: 42px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #F4F7F9;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    /* ============================
+       Forms & Buttons
+       ============================ */
+    .lbl {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .inp {
+      width: 100%;
+      height: 46px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-input);
+      background: #F8FAFC;
+      padding: 0 12px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--navy);
+      outline: none;
+    }
+
+    .inp:focus {
+      border-color: var(--green);
+      background: #fff;
+    }
+
+    .btn-primary {
+      height: 50px;
+      border-radius: 12px;
+      background: var(--green);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 16px;
+    }
+
+    .btn-danger {
+      height: 50px;
+      border-radius: 12px;
+      background: var(--red-soft);
+      border: 1.5px solid #FCA5A5;
+      color: var(--red);
+      font-size: 16px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 16px;
+    }
+
+    .btn-outline {
+      height: 46px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1.5px solid var(--border-input);
+      color: var(--navy);
+      font-size: 14.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 14px;
+    }
+
+    .btn-wa {
+      height: 48px;
+      border-radius: 12px;
+      background: #16A34A;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+    }
+
+    .btn-email {
+      height: 48px;
+      border-radius: 12px;
+      background: var(--navy);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* ============================
+       Receipt Box
+       ============================ */
+    .receipt-box {
+      border: 1.5px dashed var(--border-input);
+      border-radius: 14px;
+      padding: 12px;
+      background: #FAFDFE;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .receipt-head {
+      text-align: center;
+      padding-bottom: 8px;
+      border-bottom: 1.5px dashed var(--border);
+    }
+
+    .receipt-head strong {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 18px;
+      color: var(--navy);
+      display: block;
+    }
+
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 14px;
+    }
+
+    .receipt-total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 8px;
+      border-top: 1.5px solid var(--navy);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .chk-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      text-align: left;
+      width: 100%;
+    }
+
+    .chk-row.checked {
+      background: var(--green-soft);
+      border-color: #86EFAC;
+    }
+
+    .chk-box {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 2px solid var(--border-input);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .chk-row.checked .chk-box {
+      background: var(--green);
+      border-color: var(--green);
+    }
+
+    /* ============================
+       Toast
+       ============================ */
+    .toast {
+      position: fixed;
+      top: 62px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--navy);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 700;
+      z-index: 100;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="app-shell"></div>
+
+  <script>
+    /* ============================
+       Icons
+       ============================ */
+    const ICO = {
+      drop: '<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>',
+      grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+      receipt: '<path d="M4 3h16v18l-3-2-2.5 2-2.5-2-2.5 2L7 19l-3 2V3z"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+      tag: '<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.5"/>',
+      box: '<path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+      settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+      hanger: '<circle cx="12" cy="5.5" r="2"/><path d="M12 7.5L3 15a2 2 0 0 0 1.2 3.5h15.6A2 2 0 0 0 21 15l-9-7.5z"/>',
+      needle: '<path d="M19 5L5 19"/><path d="M15 5l4 4"/>',
+      roll: '<rect x="3" y="7" width="18" height="10" rx="4"/><path d="M7 11h10"/>',
+      steam: '<path d="M4 17h16l-1.5-5H5.5L4 17z"/><path d="M9 9V6M12 9V5M15 9V6"/>',
+      spark: '<path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2L12 3z"/>',
+      wash: '<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="13" r="4"/><path d="M8 7h2"/>',
+      shirt: '<path d="M8 4l4 2 4-2 4 3-2 4-2-1v10H8V10l-2 1-2-4 4-3z"/>',
+      pant: '<path d="M7 4h10l1.5 16H14l-2-9-2 9H5.5L7 4z"/>',
+      coat: '<path d="M9 4l3 5 3-5 4 2 1 14h-5V11l-3 5-3-5v9H4L5 6l4-2z"/>',
+      saree: '<rect x="7" y="4" width="10" height="16" rx="1.5"/><path d="M7 9l10 3M7 14l10 3"/>',
+      dress: '<path d="M9 4h6l-1 5 4 11H6l4-11-1-5z"/>',
+      blanket: '<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16"/>',
+      bag: '<path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/>',
+      shoe: '<path d="M3 16h18v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2z"/><path d="M4 16l2-7 4 3 4-1 5 5"/>'
+    };
+
+    const SVC_ICONS = [ICO.hanger, ICO.needle, ICO.roll, ICO.steam, ICO.spark, ICO.wash];
+    const SVC_COLORS = ['#6D28D9', '#D97706', '#0A7B83', '#2563EB', '#DB2777', '#16A34A'];
+
+    const svg = (d, s = 22, c = 'currentColor', w = 2) =>
+      `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0">${d}</svg>`;
+
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    const N = (v) => { const n = Number(v); return Number.isFinite(n) ? Math.round(n) : 0; };
+
+    /* ============================
+       Translations
+       ============================ */
+    const TT = {
+      en: {
+        dashboard: 'Dashboard', newBill: 'New bill', labels: 'Labels', orders: 'Orders', settings: 'Settings',
+        todaySales: 'Today', totalOrders: 'Bills', pendingTags: 'To tag',
+        searchPh: 'Search bill no. or name...',
+        custNamePh: 'Customer name', custPhonePh: 'Phone no.',
+        customItem: '+ Custom item', clear: 'Clear', viewBill: 'View bill',
+        items: 'items', tapHint: 'Tap to add · Hold for qty/rate',
+        total: 'Total', readyBy: 'Ready by', days: 'days',
+        generateBill: 'Generate bill', postpaidNote: 'Payment on delivery (Postpaid)',
+        billCreated: 'Bill created!', whatsapp: 'WhatsApp', email: 'Email', startNew: 'New bill',
+        untagged: 'Untagged', tagged: 'Tagged', noLabels: 'No bills here',
+        markTagged: 'Mark tagged', markUntagged: 'Move to untagged', labelItems: 'Label checklist',
+        activeOrders: 'Active orders', history: 'History', noOrders: 'No orders here',
+        moveToHistory: 'Mark delivered (History)', moveToActive: 'Restore to Active',
+        notifyWa: 'Notify on WhatsApp', ready: 'Ready', delivered: 'Delivered',
+        prev: 'Prev', next: 'Next', pageOf: 'of',
+        save: 'Save', remove: 'Remove', qty: 'Qty', rate: 'Rate (₹)',
+        addCustom: 'Add custom item', itemName: 'Item name', add: 'Add',
+        customAdded: 'Custom item added',
+        pricingTab: 'Pricing', shopTab: 'Shop',
+        shopNameLbl: 'Shop name', shopPhoneLbl: 'Shop phone no.',
+        nextBillNoLbl: 'Next bill number', defaultDaysLbl: 'Default ready-by days',
+        languageLbl: 'Language', saveSettings: 'Save settings', resetPrices: 'Reset defaults',
+        settingsSaved: 'Settings saved!', pricesReset: 'Default prices restored',
+        emptyBill: 'No items in bill yet', walkIn: 'Walk-in customer'
+      },
+      mr: {
+        dashboard: 'डॅशबोर्ड', newBill: 'नवीन बिल', labels: 'लेबल्स', orders: 'ऑर्डर्स', settings: 'सेटिंग्ज',
+        todaySales: 'आजचे काम', totalOrders: 'बिले', pendingTags: 'टॅग बाकी',
+        searchPh: 'बिल क्र. किंवा नाव शोधा...',
+        custNamePh: 'ग्राहकाचे नाव', custPhonePh: 'फोन नंबर',
+        customItem: '+ इतर कपडा', clear: 'काढा', viewBill: 'बिल पहा',
+        items: 'कपडे', tapHint: 'जोडायला टॅप · संख्या/दर साठी दाबून ठेवा',
+        total: 'एकूण', readyBy: 'तयार तारीख', days: 'दिवस',
+        generateBill: 'बिल बनवा', postpaidNote: 'डिलिव्हरीवर पैसे (पोस्टपेड)',
+        billCreated: 'बिल तयार!', whatsapp: 'WhatsApp', email: 'Email', startNew: 'नवीन बिल',
+        untagged: 'बाकी', tagged: 'टॅग झाले', noLabels: 'येथे बिले नाहीत',
+        markTagged: 'टॅग झाले म्हणून मार्क करा', markUntagged: 'बाकी मध्ये ठेवा', labelItems: 'लेबल यादी',
+        activeOrders: 'चालू ऑर्डर्स', history: 'जुनी बिले', noOrders: 'येथे ऑर्डर नाही',
+        moveToHistory: 'दिल्याचे नोंदवा (History)', moveToActive: 'चालू मध्ये आणा',
+        notifyWa: 'WhatsApp वर कळवा', ready: 'तयार', delivered: 'दिले',
+        prev: 'मागे', next: 'पुढे', pageOf: '/',
+        save: 'सेव्ह', remove: 'काढा', qty: 'संख्या', rate: 'दर (₹)',
+        addCustom: 'इतर कपडा जोडा', itemName: 'कपड्याचे नाव', add: 'जोडा',
+        customAdded: 'इतर कपडा जोडला',
+        pricingTab: 'दर', shopTab: 'दुकान',
+        shopNameLbl: 'दुकानाचे नाव', shopPhoneLbl: 'दुकान फोन नंबर',
+        nextBillNoLbl: 'पुढील बिल क्रमांक', defaultDaysLbl: 'नेहमीची तयार तारीख (दिवस)',
+        languageLbl: 'भाषा', saveSettings: 'सेव्ह करा', resetPrices: 'मूळ दर आणा',
+        settingsSaved: 'सेटिंग्ज सेव्ह झाल्या!', pricesReset: 'मूळ दर पुन्हा आले',
+        emptyBill: 'बिलात अजून काही नाही', walkIn: 'ग्राहक'
+      },
+      hi: {
+        dashboard: 'डैशबोर्ड', newBill: 'नया बिल', labels: 'लेबल्स', orders: 'ऑर्डर', settings: 'सेटिंग्स',
+        todaySales: 'आज', totalOrders: 'बिल', pendingTags: 'टैग बाकी',
+        searchPh: 'बिल नं. या नाम खोजें...',
+        custNamePh: 'ग्राहक का नाम', custPhonePh: 'फ़ोन नंबर',
+        customItem: '+ नया आइटम', clear: 'साफ़ करें', viewBill: 'बिल देखें',
+        items: 'कपड़े', tapHint: 'जोड़ने को टैप · मात्रा/रेट को दबाए रखें',
+        total: 'कुल', readyBy: 'तैयार तारीख', days: 'दिन',
+        generateBill: 'बिल बनाएं', postpaidNote: 'डिलीवरी पर भुगतान (पोस्टपेड)',
+        billCreated: 'बिल बन गया!', whatsapp: 'WhatsApp', email: 'Email', startNew: 'नया बिल',
+        untagged: 'बाकी', tagged: 'टैग हो गए', noLabels: 'यहाँ कोई बिल नहीं',
+        markTagged: 'टैग हो गया मार्क करें', markUntagged: 'बाकी में रखें', labelItems: 'लेबल लिस्ट',
+        activeOrders: 'चालू ऑर्डर', history: 'पुराने बिल', noOrders: 'यहाँ कोई ऑर्डर नहीं',
+        moveToHistory: 'डिलीवर मार्क करें', moveToActive: 'चालू में वापस लाएं',
+        notifyWa: 'WhatsApp भेजें', ready: 'तैयार', delivered: 'डिलीवर',
+        prev: 'पीछे', next: 'आगे', pageOf: '/',
+        save: 'सेव', remove: 'हटाएं', qty: 'मात्रा', rate: 'रेट (₹)',
+        addCustom: 'कस्टम आइटम जोड़ें', itemName: 'आइटम का नाम', add: 'जोड़ें',
+        customAdded: 'कस्टम आइटम जोड़ा गया',
+        pricingTab: 'रेट', shopTab: 'दुकान',
+        shopNameLbl: 'दुकान का नाम', shopPhoneLbl: 'दुकान फ़ोन नंबर',
+        nextBillNoLbl: 'अगला बिल नंबर', defaultDaysLbl: 'डिफ़ॉल्ट तैयार दिन',
+        languageLbl: 'भाषा', saveSettings: 'सेव करें', resetPrices: 'डिफ़ॉल्ट रेट',
+        settingsSaved: 'सेटिंग्स सेव हुईं!', pricesReset: 'डिफ़ॉल्ट रेट आ गए',
+        emptyBill: 'बिल में अभी कुछ नहीं', walkIn: 'ग्राहक'
+      }
+    };
+
+    const SN = {
+      en: ['Dry cleaning', 'Rafoo', 'Roll press', 'Steam press', 'Stain removal', 'Wash & fold'],
+      mr: ['ड्राय क्लीनिंग', 'रफू', 'रोल प्रेस', 'स्टीम प्रेस', 'डाग काढणे', 'वॉश & फोल्ड'],
+      hi: ['ड्राई क्लीनिंग', 'रफ़ू', 'रोल प्रेस', 'स्टीम प्रेस', 'दाग़ हटाना', 'वॉश & फ़ोल्ड']
+    };
+
+    const CN = {
+      en: ['Men', 'Women', 'Kids', 'Home', 'Other'],
+      mr: ['पुरुष', 'महिला', 'मुले', 'घर', 'इतर'],
+      hi: ['पुरुष', 'महिला', 'बच्चे', 'घर', 'अन्य']
+    };
+
+    // [id, categoryIndex, DC, Rafoo, RP, Steam, Stain, Wash]
+    const ITEMS = [
+      [0, 0, 90, 60, 40, 25, 50, 35],
+      [1, 0, 70, 50, 30, 20, 40, 30],
+      [2, 0, 90, 60, 40, 25, 50, 35],
+      [3, 0, 100, 70, 40, 25, 55, 40],
+      [4, 0, 100, 60, 45, 30, 50, 40],
+      [5, 0, 60, 40, 25, 20, 35, 25],
+      [6, 0, 250, 120, 100, 70, 120, 150],
+      [7, 0, 450, 150, 150, 100, 180, 250],
+      [8, 0, 600, 200, 200, 150, 200, 300],
+      [9, 1, 250, 120, 100, 60, 120, 120],
+      [10, 1, 80, 50, 30, 20, 40, 30],
+      [11, 1, 200, 100, 80, 50, 100, 90],
+      [12, 1, 90, 60, 40, 25, 50, 40],
+      [13, 1, 70, 50, 35, 20, 40, 30],
+      [14, 1, 500, 200, 180, 120, 200, 250],
+      [15, 1, 200, 100, 80, 50, 90, 80],
+      [16, 2, 50, 40, 25, 15, 30, 25],
+      [17, 2, 60, 40, 25, 15, 35, 25],
+      [18, 2, 80, 50, 35, 20, 40, 35],
+      [19, 2, 120, 70, 50, 35, 60, 50],
+      [20, 3, 250, 120, 90, 60, 120, 150],
+      [21, 3, 180, 90, 70, 45, 90, 100],
+      [22, 3, 220, 100, 80, 50, 110, 120],
+      [23, 3, 350, 150, 120, 80, 150, 200],
+      [24, 4, 180, 90, 50, 40, 100, 70],
+      [25, 4, 220, 100, 60, 50, 110, 90]
+    ];
+    const DEFAULT_ITEMS = ITEMS.map(r => r.slice());
+
+    const GN = {
+      en: [
+        'Shirt', 'T-shirt', 'Trousers', 'Jeans', 'Kurta', 'Pyjama', 'Blazer', 'Suit (2pc)', 'Sherwani',
+        'Saree', 'Blouse', 'Salwar suit', 'Kurti', 'Dupatta', 'Lehenga', 'Dress',
+        'Kids shirt', 'Kids pant', 'Frock', 'School uniform',
+        'Blanket', 'Bedsheet', 'Curtain', 'Carpet',
+        'Bag', 'Shoes'
+      ],
+      mr: [
+        'शर्ट', 'टी-शर्ट', 'पँट', 'जीन्स', 'कुर्ता', 'पायजामा', 'ब्लेझर', 'सूट (2pc)', 'शेरवानी',
+        'साडी', 'ब्लाउज', 'सलवार सूट', 'कुर्ती', 'दुपट्टा', 'लेहेंगा', 'ड्रेस',
+        'मुलांचा शर्ट', 'मुलांची पँट', 'फ्रॉक', 'गणवेश',
+        'ब्लँकेट', 'बेडशीट', 'पडदा', 'कार्पेट',
+        'बॅग', 'शूज'
+      ],
+      hi: [
+        'शर्ट', 'टी-शर्ट', 'पैंट', 'जींस', 'कुर्ता', 'पायजामा', 'ब्लेज़र', 'सूट (2pc)', 'शेरवानी',
+        'साड़ी', 'ब्लाउज', 'सलवार सूट', 'कुर्ती', 'दुपट्टा', 'लहंगा', 'ड्रेस',
+        'बच्चों की शर्ट', 'बच्चों की पैंट', 'फ़्रॉक', 'यूनिफ़ॉर्म',
+        'कंबल', 'बेडशीट', 'पर्दा', 'कालीन',
+        'बैग', 'जूते'
+      ]
+    };
+
+    const GARMENT_ICONS = [
+      'shirt', 'shirt', 'pant', 'pant', 'shirt', 'pant', 'coat', 'coat', 'coat',
+      'saree', 'shirt', 'shirt', 'shirt', 'blanket', 'dress', 'dress',
+      'shirt', 'pant', 'dress', 'shirt',
+      'blanket', 'blanket', 'blanket', 'blanket',
+      'bag', 'shoe'
+    ];
+
+    /* ============================
+       Date Helpers
+       ============================ */
+    function addDaysIso(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function fmtNiceDate(iso) {
+      if (!iso) return '';
+      const d = new Date(iso + 'T00:00:00');
+      if (isNaN(d.getTime())) return iso;
+      return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+    }
+
+    /* ============================
+       State
+       ============================ */
+    const state = {
+      lang: 'en',
+      view: 'billing', // dashboard | billing | labels | orders | settings
+      shopName: 'Quality Dry Cleaners',
+      shopPhone: '',
+      defaultDueDays: 2,
+      nextToken: 1048,
+      toast: '',
+      sheetExpanded: false,
+
+      settingsTab: 'pricing',
+      settingsSvc: 0,
+      settingsCat: 0,
+
+      dashSearch: '',
+      dashPage: 0,
+
+      labelFilter: 'untagged', // untagged | tagged
+      labelPage: 0,
+      labelModalToken: null,
+
+      orderFilter: 'active', // active | history
+      orderPage: 0,
+      orderModalToken: null,
+
+      bill: {
+        svc: 0,
+        cat: 0,
+        custName: '',
+        custPhone: '',
+        lines: [],
+        dueDays: 2,
+        dueDate: addDaysIso(2),
+        sheetOpen: false,
+        receiptOpen: false,
+        lastBill: null
+      },
+
+      customModal: {
+        open: false,
+        name: '',
+        rate: '',
+        qty: 1
+      },
+
+      qtyModal: {
+        open: false,
+        g: 0,
+        svc: 0,
+        qty: 1,
+        rate: 0
+      },
+
+      labelBills: [
+        {
+          token: '1047',
+          name: 'Meera Patil',
+          tagged: false,
+          items: [
+            { name: 'Saree', svc: 0, qty: 2, checked: false },
+            { name: 'Blazer', svc: 0, qty: 1, checked: false },
+            { name: 'Saree', svc: 2, qty: 1, checked: false }
+          ]
+        },
+        {
+          token: '1046',
+          name: 'Rohan Deshmukh',
+          tagged: false,
+          items: [
+            { name: 'Saree', svc: 2, qty: 6, checked: false },
+            { name: 'Dupatta', svc: 2, qty: 6, checked: false }
+          ]
+        },
+        {
+          token: '1045',
+          name: 'Sneha Kulkarni',
+          tagged: true,
+          items: [
+            { name: 'Blanket', svc: 0, qty: 2, checked: true }
+          ]
+        }
+      ],
+
+      orders: [
+        {
+          token: '1047',
+          name: 'Meera Patil',
+          phone: '9822011223',
+          amt: 850,
+          due: addDaysIso(1),
+          createdAt: fmtNiceDate(addDaysIso(0)),
+          status: 'active',
+          lines: [
+            { name: 'Saree', svc: 0, qty: 2, rate: 250 },
+            { name: 'Blazer', svc: 0, qty: 1, rate: 250 },
+            { name: 'Saree', svc: 2, qty: 1, rate: 100 }
+          ]
+        },
+        {
+          token: '1046',
+          name: 'Rohan Deshmukh',
+          phone: '9765432109',
+          amt: 810,
+          due: addDaysIso(2),
+          createdAt: fmtNiceDate(addDaysIso(0)),
+          status: 'active',
+          lines: [
+            { name: 'Saree', svc: 2, qty: 6, rate: 100 },
+            { name: 'Dupatta', svc: 2, qty: 6, rate: 35 }
+          ]
+        },
+        {
+          token: '1045',
+          name: 'Sneha Kulkarni',
+          phone: '9890123456',
+          amt: 500,
+          due: addDaysIso(0),
+          createdAt: fmtNiceDate(addDaysIso(-1)),
+          status: 'history',
+          lines: [
+            { name: 'Blanket', svc: 0, qty: 2, rate: 250 }
+          ]
+        },
+        {
+          token: '1044',
+          name: 'Amit Joshi',
+          phone: '9823456789',
+          amt: 360,
+          due: addDaysIso(-1),
+          createdAt: fmtNiceDate(addDaysIso(-2)),
+          status: 'history',
+          lines: [
+            { name: 'Shirt', svc: 0, qty: 2, rate: 90 },
+            { name: 'Trousers', svc: 0, qty: 2, rate: 90 }
+          ]
+        }
+      ]
+    };
+
+    /* ============================
+       Helpers
+       ============================ */
+    let toastTimer = null;
+    function showToast(msg) {
+      state.toast = msg;
+      let el = document.getElementById('live-toast');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'live-toast';
+        el.className = 'toast';
+        document.body.appendChild(el);
+      }
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        if (el) el.style.display = 'none';
+      }, 2000);
+    }
+
+    function getBillTotals() {
+      let qty = 0;
+      let total = 0;
+      for (const l of state.bill.lines) {
+        qty += l.qty;
+        total += l.qty * l.rate;
+      }
+      return { qty, total };
+    }
+
+    function getGarmentBadgeCount(g, svc) {
+      let sum = 0;
+      for (const l of state.bill.lines) {
+        if (l.g === g && l.svc === svc && !l.custom) sum += l.qty;
+      }
+      return sum;
+    }
+
+    function getLabelCounts(items) {
+      let dc = 0;
+      let rp = 0;
+      for (const it of (items || [])) {
+        if (it.svc === 0) dc += it.qty;
+        if (it.svc === 2) rp += it.qty;
+      }
+      return { dc, rp, total: dc + rp };
+    }
+
+    function updateBillingSummaryOnly() {
+      const t = TT[state.lang];
+      const { qty, total } = getBillTotals();
+      const countEl = document.getElementById('sum-count');
+      const totalEl = document.getElementById('sum-total');
+      const clearBtn = document.getElementById('btn-clear-bill');
+      const viewBtn = document.getElementById('btn-view-bill');
+      if (countEl) countEl.textContent = qty ? `${qty} ${t.items}` : t.tapHint;
+      if (totalEl) totalEl.textContent = `₹${total}`;
+      if (clearBtn) clearBtn.disabled = qty === 0 && !state.bill.custName && !state.bill.custPhone;
+      if (viewBtn) viewBtn.disabled = qty === 0;
+    }
+
+    function updateGarmentBadgeOnly(g) {
+      const tile = document.querySelector(`[data-garment="${g}"]`);
+      if (!tile) return;
+      const cnt = getGarmentBadgeCount(g, state.bill.svc);
+      let badge = tile.querySelector('.garment-badge');
+      if (cnt > 0) {
+        if (!badge) {
+          badge = document.createElement('span');
+          badge.className = 'garment-badge';
+          tile.appendChild(badge);
+        }
+        badge.textContent = cnt;
+      } else if (badge) {
+        badge.remove();
+      }
+    }
+
+    function resetDraftBill() {
+      state.bill.custName = '';
+      state.bill.custPhone = '';
+      state.bill.lines = [];
+      state.bill.dueDays = state.defaultDueDays || 2;
+      state.bill.dueDate = addDaysIso(state.bill.dueDays);
+      state.bill.sheetOpen = false;
+      state.sheetExpanded = false;
+    }
+
+    function addStandardGarment(g, delta = 1) {
+      const svc = state.bill.svc;
+      const rate = ITEMS[g][2 + svc];
+      const existing = state.bill.lines.find(l => !l.custom && l.g === g && l.svc === svc && l.rate === rate);
+      if (existing) {
+        existing.qty = Math.max(0, existing.qty + delta);
+        if (existing.qty === 0) {
+          state.bill.lines = state.bill.lines.filter(l => l !== existing);
+        }
+      } else if (delta > 0) {
+        state.bill.lines.push({ g, svc, name: GN[state.lang][g], qty: delta, rate, custom: false });
+      }
+      updateGarmentBadgeOnly(g);
+      updateBillingSummaryOnly();
+    }
+
+    /* ============================
+       Renderers
+       ============================ */
+    function renderTopbar() {
+      return `
+        <header class="topbar">
+          <div class="brand">
+            ${svg(ICO.drop, 22, '#38BDF8', 2.2)}
+            <span class="brand-title">${esc(state.shopName)}</span>
+          </div>
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button class="lang-btn ${state.lang === 'en' ? 'active' : ''}" data-lang="en">EN</button>
+            <button class="lang-btn ${state.lang === 'mr' ? 'active' : ''}" data-lang="mr">मराठी</button>
+            <button class="lang-btn ${state.lang === 'hi' ? 'active' : ''}" data-lang="hi">हिंदी</button>
+          </div>
+        </header>
+      `;
+    }
+
+    function renderBottomNav(t) {
+      const pendingTags = state.labelBills.filter(b => !b.tagged).length;
+      return `
+        <nav class="bottom-nav">
+          <button class="${state.view === 'dashboard' ? 'active' : ''}" data-nav="dashboard">
+            ${svg(ICO.grid, 21)}
+            <span>${esc(t.dashboard)}</span>
+          </button>
+          <button class="${state.view === 'billing' ? 'active' : ''}" data-nav="billing">
+            ${svg(ICO.receipt, 21)}
+            <span>${esc(t.newBill)}</span>
+          </button>
+          <button class="${state.view === 'labels' ? 'active' : ''}" data-nav="labels">
+            ${svg(ICO.tag, 21)}
+            <span>${esc(t.labels)}</span>
+            ${pendingTags > 0 ? `<span class="nav-badge">${pendingTags}</span>` : ''}
+          </button>
+          <button class="${state.view === 'orders' ? 'active' : ''}" data-nav="orders">
+            ${svg(ICO.box, 21)}
+            <span>${esc(t.orders)}</span>
+          </button>
+          <button class="${state.view === 'settings' ? 'active' : ''}" data-nav="settings">
+            ${svg(ICO.settings, 21)}
+            <span>${esc(t.settings)}</span>
+          </button>
+        </nav>
+      `;
+    }
+
+    function renderDashboard(t) {
+      const q = state.dashSearch.trim().toLowerCase();
+      const filtered = state.orders.filter(o =>
+        !q || o.token.toLowerCase().includes(q) || o.name.toLowerCase().includes(q)
+      );
+      const todayTotal = state.orders.reduce((s, o) => s + o.amt, 0);
+      const pendingTags = state.labelBills.filter(b => !b.tagged).length;
+      const perPage = 6;
+      const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
+      if (state.dashPage >= totalPages) state.dashPage = 0;
+      const pageItems = filtered.slice(state.dashPage * perPage, (state.dashPage + 1) * perPage);
+
+      return `
+        <div class="view">
+          <div class="view-pad">
+            <div class="stats-grid">
+              <div class="stat-card">
+                <div class="stat-val">₹${todayTotal}</div>
+                <div class="stat-lbl">${esc(t.todaySales)}</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-val">${state.orders.length}</div>
+                <div class="stat-lbl">${esc(t.totalOrders)}</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-val" style="color:${pendingTags ? 'var(--red)' : 'var(--green)'}">${pendingTags}</div>
+                <div class="stat-lbl">${esc(t.pendingTags)}</div>
+              </div>
+            </div>
+
+            <input class="search-inp" id="dash-search" type="search" placeholder="${esc(t.searchPh)}" value="${esc(state.dashSearch)}" />
+
+            <div class="dash-list">
+              ${pageItems.length ? pageItems.map(o => `
+                <button class="dash-row" data-open-order="${esc(o.token)}">
+                  <span class="dash-token">${esc(o.token)}</span>
+                  <div class="dash-info">
+                    <div class="dash-name">${esc(o.name)}</div>
+                    <div class="dash-sub">${esc(fmtNiceDate(o.due))} · ${o.status === 'history' ? esc(t.delivered) : esc(t.ready)}</div>
+                  </div>
+                  <div class="dash-amt">₹${o.amt}</div>
+                </button>
+              `).join('') : `<div class="empty-box">${esc(t.noOrders)}</div>`}
+            </div>
+
+            ${totalPages > 1 ? `
+              <div class="pager">
+                <button class="pager-btn" id="d-prev" ${state.dashPage === 0 ? 'disabled' : ''}>${esc(t.prev)}</button>
+                <span>${state.dashPage + 1} ${esc(t.pageOf)} ${totalPages}</span>
+                <button class="pager-btn" id="d-next" ${state.dashPage >= totalPages - 1 ? 'disabled' : ''}>${esc(t.next)}</button>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBilling(t) {
+      const lg = state.lang;
+      const { qty, total } = getBillTotals();
+      const catItems = ITEMS.map((x, g) => ({ x, g })).filter(o => o.x[1] === state.bill.cat);
+
+      return `
+        <div class="view">
+          <div class="view-pad">
+            <div class="pos-top-row">
+              <input class="cust-inline-inp" id="cust-name" type="text" placeholder="${esc(t.custNamePh)}" value="${esc(state.bill.custName)}" />
+              <input class="cust-inline-inp" id="cust-phone" type="tel" inputmode="numeric" placeholder="${esc(t.custPhonePh)}" value="${esc(state.bill.custPhone)}" />
+            </div>
+
+            <div class="svc-row" role="tablist">
+              ${SN[lg].map((label, i) => `
+                <button class="svc-chip ${state.bill.svc === i ? 'active' : ''}" data-svc="${i}">
+                  ${svg(SVC_ICONS[i], 19, state.bill.svc === i ? '#fff' : SVC_COLORS[i], 2)}
+                  <span>${esc(label)}</span>
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="cat-row" role="tablist">
+              ${CN[lg].map((label, i) => `
+                <button class="cat-tab ${state.bill.cat === i ? 'active' : ''}" data-cat="${i}">${esc(label)}</button>
+              `).join('')}
+            </div>
+
+            <div class="garment-area">
+              <div class="garment-grid">
+                ${catItems.map(({ x, g }) => {
+                  const cnt = getGarmentBadgeCount(g, state.bill.svc);
+                  return `
+                    <button class="garment-tile" data-garment="${g}">
+                      ${cnt > 0 ? `<span class="garment-badge">${cnt}</span>` : ''}
+                      ${svg(ICO[GARMENT_ICONS[g]], 34, '#075B61', 1.9)}
+                      <span class="garment-name">${esc(GN[lg][g])}</span>
+                      <span class="garment-price">₹${x[2 + state.bill.svc]}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <button class="custom-bar-btn" id="btn-open-custom">
+                <span>${esc(t.customItem)}</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="summary-bar">
+            <div class="summary-left">
+              <span class="summary-count" id="sum-count">${qty ? `${qty} ${esc(t.items)}` : esc(t.tapHint)}</span>
+              <span class="summary-total" id="sum-total">₹${total}</span>
+            </div>
+            <div class="summary-actions">
+              <button class="btn-clear-lg" id="btn-clear-bill" ${(qty === 0 && !state.bill.custName && !state.bill.custPhone) ? 'disabled' : ''}>${esc(t.clear)}</button>
+              <button class="btn-view-lg" id="btn-view-bill" ${qty === 0 ? 'disabled' : ''}>${esc(t.viewBill)}</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLabels(t) {
+      const isTagged = state.labelFilter === 'tagged';
+      const filtered = state.labelBills.filter(b => b.tagged === isTagged);
+      const untaggedCount = state.labelBills.filter(b => !b.tagged).length;
+      const taggedCount = state.labelBills.filter(b => b.tagged).length;
+      const perPage = 16;
+      const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
+      if (state.labelPage >= totalPages) state.labelPage = 0;
+      const pageItems = filtered.slice(state.labelPage * perPage, (state.labelPage + 1) * perPage);
+
+      return `
+        <div class="view">
+          <div class="view-pad">
+            <div class="seg-toggle" role="tablist">
+              <button class="seg-btn ${!isTagged ? 'active' : ''}" data-label-filter="untagged">${esc(t.untagged)} (${untaggedCount})</button>
+              <button class="seg-btn ${isTagged ? 'active' : ''}" data-label-filter="tagged">${esc(t.tagged)} (${taggedCount})</button>
+            </div>
+
+            <div class="labels-grid-4">
+              ${pageItems.length ? pageItems.map(b => {
+                const { dc, rp } = getLabelCounts(b.items);
+                return `
+                  <button class="label-box ${b.tagged ? 'is-tagged' : ''}" data-open-label="${esc(b.token)}">
+                    <span class="label-box-num">${esc(b.token)}</span>
+                    <span class="label-box-name">${esc(b.name)}</span>
+                    <div class="tag-mini-row">
+                      ${dc ? `<span class="tag-pill tag-dc">${dc} DC</span>` : ''}
+                      ${rp ? `<span class="tag-pill tag-rp">${rp} RP</span>` : ''}
+                    </div>
+                  </button>
+                `;
+              }).join('') : `<div class="empty-box">${esc(t.noLabels)}</div>`}
+            </div>
+
+            <div class="pager">
+              <button class="pager-btn" id="l-prev" ${state.labelPage === 0 ? 'disabled' : ''}>${esc(t.prev)}</button>
+              <span>${state.labelPage + 1} ${esc(t.pageOf)} ${totalPages}</span>
+              <button class="pager-btn" id="l-next" ${state.labelPage >= totalPages - 1 ? 'disabled' : ''}>${esc(t.next)}</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOrders(t) {
+      const isHist = state.orderFilter === 'history';
+      const filtered = state.orders.filter(o => (isHist ? o.status === 'history' : o.status !== 'history'));
+      const activeCnt = state.orders.filter(o => o.status !== 'history').length;
+      const histCnt = state.orders.filter(o => o.status === 'history').length;
+      const perPage = 9;
+      const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
+      if (state.orderPage >= totalPages) state.orderPage = 0;
+      const pageItems = filtered.slice(state.orderPage * perPage, (state.orderPage + 1) * perPage);
+
+      return `
+        <div class="view">
+          <div class="view-pad">
+            <div class="seg-toggle" role="tablist">
+              <button class="seg-btn ${!isHist ? 'active' : ''}" data-order-filter="active">${esc(t.activeOrders)} (${activeCnt})</button>
+              <button class="seg-btn ${isHist ? 'active' : ''}" data-order-filter="history">${esc(t.history)} (${histCnt})</button>
+            </div>
+
+            <div class="orders-grid-3">
+              ${pageItems.length ? pageItems.map(o => `
+                <button class="order-tile ${isHist ? 'is-hist' : ''}" data-open-order="${esc(o.token)}">
+                  <span class="order-tile-num">${esc(o.token)}</span>
+                  <span class="order-tile-name">${esc(o.name)}</span>
+                  <span class="order-tile-amt">₹${o.amt}</span>
+                  <span class="order-tile-due ${isHist ? 'done' : ''}">${isHist ? esc(t.delivered) : esc(fmtNiceDate(o.due))}</span>
+                </button>
+              `).join('') : `<div class="empty-box">${esc(t.noOrders)}</div>`}
+            </div>
+
+            <div class="pager">
+              <button class="pager-btn" id="o-prev" ${state.orderPage === 0 ? 'disabled' : ''}>${esc(t.prev)}</button>
+              <span>${state.orderPage + 1} ${esc(t.pageOf)} ${totalPages}</span>
+              <button class="pager-btn" id="o-next" ${state.orderPage >= totalPages - 1 ? 'disabled' : ''}>${esc(t.next)}</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSettings(t) {
+      const lg = state.lang;
+      const isShop = state.settingsTab === 'shop';
+      const catItems = ITEMS.map((x, g) => ({ x, g })).filter(o => o.x[1] === state.settingsCat);
+
+      return `
+        <div class="view">
+          <div class="view-pad">
+            <div class="seg-toggle" role="tablist">
+              <button class="seg-btn ${!isShop ? 'active' : ''}" data-settings-tab="pricing">${esc(t.pricingTab)}</button>
+              <button class="seg-btn ${isShop ? 'active' : ''}" data-settings-tab="shop">${esc(t.shopTab)}</button>
+            </div>
+
+            ${!isShop ? `
+              <div class="svc-row" role="tablist">
+                ${SN[lg].map((label, i) => `
+                  <button class="svc-chip ${state.settingsSvc === i ? 'active' : ''}" data-set-svc="${i}" style="height:40px;font-size:13.5px;padding:0 12px">
+                    ${svg(SVC_ICONS[i], 17, state.settingsSvc === i ? '#fff' : SVC_COLORS[i], 2)}
+                    <span>${esc(label)}</span>
+                  </button>
+                `).join('')}
+              </div>
+
+              <div class="cat-row" role="tablist">
+                ${CN[lg].map((label, i) => `
+                  <button class="cat-tab ${state.settingsCat === i ? 'active' : ''}" data-set-cat="${i}" style="height:38px;font-size:13px">${esc(label)}</button>
+                `).join('')}
+              </div>
+
+              <div class="settings-scroll">
+                ${catItems.map(({ x, g }) => `
+                  <div class="price-row">
+                    <div class="price-row-left">
+                      ${svg(ICO[GARMENT_ICONS[g]], 24, '#0A7B83', 2)}
+                      <span class="price-row-name">${esc(GN[lg][g])}</span>
+                    </div>
+                    <div class="price-inp-wrap">
+                      <span style="font-weight:800;color:var(--muted)">₹</span>
+                      <input class="price-inp" type="number" inputmode="numeric" data-set-price-g="${g}" value="${x[2 + state.settingsSvc]}" />
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+
+              <button class="btn-outline" id="btn-reset-prices" style="width:100%;flex-shrink:0">${esc(t.resetPrices)}</button>
+            ` : `
+              <div class="settings-scroll">
+                <div class="settings-card">
+                  <div>
+                    <label class="lbl">${esc(t.shopNameLbl)}</label>
+                    <input class="inp" id="set-shop-name" type="text" value="${esc(state.shopName)}" />
+                  </div>
+                  <div>
+                    <label class="lbl">${esc(t.shopPhoneLbl)}</label>
+                    <input class="inp" id="set-shop-phone" type="tel" inputmode="numeric" placeholder="98XXXXXXXX" value="${esc(state.shopPhone)}" />
+                  </div>
+                  <div>
+                    <label class="lbl">${esc(t.nextBillNoLbl)}</label>
+                    <input class="inp" id="set-next-token" type="number" inputmode="numeric" value="${state.nextToken}" />
+                  </div>
+                  <div>
+                    <label class="lbl">${esc(t.defaultDaysLbl)} (${state.defaultDueDays}d)</label>
+                    <div class="day-chips">
+                      ${[1, 2, 3, 4, 5, 6, 7].map(d => `
+                        <button class="day-chip ${state.defaultDueDays === d ? 'active' : ''}" data-set-due-days="${d}">${d}</button>
+                      `).join('')}
+                    </div>
+                  </div>
+                  <div>
+                    <label class="lbl">${esc(t.languageLbl)}</label>
+                    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">
+                      <button class="btn-outline" style="${state.lang === 'en' ? 'background:var(--navy);color:#fff;border-color:var(--navy)' : ''}" data-lang="en">EN</button>
+                      <button class="btn-outline" style="${state.lang === 'mr' ? 'background:var(--navy);color:#fff;border-color:var(--navy)' : ''}" data-lang="mr">मराठी</button>
+                      <button class="btn-outline" style="${state.lang === 'hi' ? 'background:var(--navy);color:#fff;border-color:var(--navy)' : ''}" data-lang="hi">हिंदी</button>
+                    </div>
+                  </div>
+                </div>
+                <button class="btn-primary" id="btn-save-settings" style="width:100%">${esc(t.saveSettings)}</button>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOverlays(t) {
+      const lg = state.lang;
+      let html = '';
+
+      // 1. Draft Bill Slide-Up Drawer (half-to-full swipeable)
+      if (state.bill.sheetOpen) {
+        const { qty, total } = getBillTotals();
+        const custLabel = state.bill.custName.trim() || t.walkIn;
+        html += `
+          <div class="overlay-backdrop" id="bill-backdrop">
+            <div class="sheet ${state.sheetExpanded ? 'expanded' : ''}" id="bill-sheet">
+              <div class="sheet-handle-wrap" data-sheet-drag>
+                <div class="sheet-handle"></div>
+              </div>
+              <div class="sheet-header" data-sheet-drag>
+                <div>
+                  <h2>${esc(state.shopName)} · ${state.nextToken}</h2>
+                  <div style="font-size:12.5px;font-weight:600;color:var(--muted)">${esc(custLabel)}${state.bill.custPhone.trim() ? ' · ' + esc(state.bill.custPhone.trim()) : ''}</div>
+                </div>
+                <button class="close-btn" id="close-bill-sheet" aria-label="Close">✕</button>
+              </div>
+              <div class="sheet-body">
+                ${state.bill.lines.length ? state.bill.lines.map((l, idx) => `
+                  <div class="line-row">
+                    <div class="stepper">
+                      <button class="step-minus" data-line-dec="${idx}">−</button>
+                      <span class="step-val">${l.qty}</span>
+                      <button class="step-plus" data-line-inc="${idx}">+</button>
+                    </div>
+                    <div class="line-meta">
+                      <div class="line-title">${esc(l.custom ? l.name : GN[lg][l.g])}</div>
+                      <div class="line-sub">${esc(SN[lg][l.svc])}</div>
+                    </div>
+                    <input class="rate-inp" type="number" inputmode="numeric" data-line-rate="${idx}" value="${l.rate}" />
+                    <span class="line-amt">₹${l.qty * l.rate}</span>
+                  </div>
+                `).join('') : `<div class="empty-box">${esc(t.emptyBill)}</div>`}
+              </div>
+              <div class="sheet-footer">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <span style="font-size:15px;font-weight:700;color:var(--muted)">${esc(t.total)} (${qty} ${esc(t.items)})</span>
+                  <span style="font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:700;color:var(--navy)">₹${total}</span>
+                </div>
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:5px">
+                    <span>${esc(t.readyBy)}</span>
+                    <span style="color:var(--navy)">${esc(fmtNiceDate(state.bill.dueDate))} (${state.bill.dueDays}d)</span>
+                  </div>
+                  <div class="day-chips">
+                    ${[1, 2, 3, 4, 5, 6, 7].map(d => `
+                      <button class="day-chip ${state.bill.dueDays === d ? 'active' : ''}" data-due-days="${d}">${d}</button>
+                    `).join('')}
+                  </div>
+                </div>
+                <button class="btn-primary" id="btn-generate-bill" style="width:100%" ${state.bill.lines.length === 0 ? 'disabled' : ''}>${esc(t.generateBill)}</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // 2. Generated Bill Receipt Pop-Up Modal (WhatsApp + Email)
+      if (state.bill.receiptOpen && state.bill.lastBill) {
+        const rb = state.bill.lastBill;
+        const shareLines = rb.lines.map(l => `${l.name} (${SN[lg][l.svc]}) x${l.qty} = ₹${l.qty * l.rate}`).join('\n');
+        const shareText = `${state.shopName}\nBill ${rb.token} · ${rb.createdAt}\nCustomer: ${rb.name}${rb.phone ? ' (' + rb.phone + ')' : ''}\nReady by: ${fmtNiceDate(rb.due)}\n\n${shareLines}\n\nTotal: ₹${rb.amt}\n${t.postpaidNote}`;
+        const waPhone = rb.phone ? '91' + rb.phone.replace(/\D/g, '').slice(-10) : '';
+        const waUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(shareText)}`;
+        const mailUrl = `mailto:?subject=${encodeURIComponent(state.shopName + ' Bill ' + rb.token)}&body=${encodeURIComponent(shareText)}`;
+
+        html += `
+          <div class="modal-backdrop" id="receipt-backdrop">
+            <div class="modal-box">
+              <div class="modal-head">
+                <h2>${esc(t.billCreated)}</h2>
+                <button class="close-btn" id="close-receipt-modal">✕</button>
+              </div>
+              <div class="modal-body">
+                <div class="receipt-box">
+                  <div class="receipt-head">
+                    <strong>${esc(state.shopName)}</strong>
+                    ${state.shopPhone ? `<div style="font-size:12px;color:var(--muted)">${esc(state.shopPhone)}</div>` : ''}
+                    <div style="font-size:13px;font-weight:700;color:var(--navy);margin-top:2px">Bill ${esc(rb.token)} · ${esc(rb.createdAt)}</div>
+                    <div style="font-size:12.5px;color:var(--muted)">${esc(rb.name)}${rb.phone ? ' · ' + esc(rb.phone) : ''}</div>
+                    <div style="font-size:12px;font-weight:700;color:var(--green-dark);margin-top:2px">${esc(t.readyBy)}: ${esc(fmtNiceDate(rb.due))}</div>
+                  </div>
+                  ${rb.lines.map(l => `
+                    <div class="receipt-row">
+                      <div>
+                        <div style="font-weight:700;color:var(--navy)">${esc(l.name)}</div>
+                        <div style="font-size:11.5px;color:var(--muted)">${esc(SN[lg][l.svc])} · ${l.qty} × ₹${l.rate}</div>
+                      </div>
+                      <span style="font-family:'Space Grotesk',sans-serif;font-weight:700">₹${l.qty * l.rate}</span>
+                    </div>
+                  `).join('')}
+                  <div class="receipt-total-row">
+                    <span>${esc(t.total)}</span>
+                    <span>₹${rb.amt}</span>
+                  </div>
+                  <div style="text-align:center;font-size:11.5px;font-weight:700;color:var(--muted)">${esc(t.postpaidNote)}</div>
+                </div>
+              </div>
+              <div class="modal-foot">
+                <div class="row-2">
+                  <a class="btn-wa" href="${waUrl}" target="_blank" rel="noopener">${esc(t.whatsapp)}</a>
+                  <a class="btn-email" href="${mailUrl}">${esc(t.email)}</a>
+                </div>
+                <button class="btn-primary" id="btn-receipt-new" style="width:100%">${esc(t.startNew)}</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // 3. Long-Press Qty + Rate Editor Pop-Up Modal
+      if (state.qtyModal.open) {
+        const qm = state.qtyModal;
+        html += `
+          <div class="modal-backdrop" id="qty-backdrop">
+            <div class="modal-box">
+              <div class="modal-head">
+                <h2>${esc(GN[lg][qm.g])} · ${esc(SN[lg][qm.svc])}</h2>
+                <button class="close-btn" id="close-qty-modal">✕</button>
+              </div>
+              <div class="modal-body">
+                <div>
+                  <label class="lbl">${esc(t.qty)}</label>
+                  <div style="display:flex;align-items:center;gap:10px">
+                    <button class="step-minus" id="qm-dec" style="width:46px;height:46px">−</button>
+                    <input class="inp" id="qm-qty-inp" type="number" inputmode="numeric" style="text-align:center;font-size:20px" value="${qm.qty}" />
+                    <button class="step-plus" id="qm-inc" style="width:46px;height:46px">+</button>
+                  </div>
+                </div>
+                <div class="quick-qty-row">
+                  ${[2, 5, 10, 15, 20].map(n => `<button class="quick-qty-btn" data-qm-preset="${n}">${n}</button>`).join('')}
+                </div>
+                <div>
+                  <label class="lbl">${esc(t.rate)}</label>
+                  <input class="inp" id="qm-rate-inp" type="number" inputmode="numeric" value="${qm.rate}" />
+                </div>
+              </div>
+              <div class="modal-foot">
+                <div class="row-2">
+                  <button class="btn-danger" id="qm-remove">${esc(t.remove)}</button>
+                  <button class="btn-primary" id="qm-save">${esc(t.save)}</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // 4. Custom Item Pop-Up Modal
+      if (state.customModal.open) {
+        html += `
+          <div class="modal-backdrop" id="custom-backdrop">
+            <div class="modal-box">
+              <div class="modal-head">
+                <h2>${esc(t.addCustom)}</h2>
+                <button class="close-btn" id="close-custom-modal">✕</button>
+              </div>
+              <div class="modal-body">
+                <div>
+                  <label class="lbl">${esc(t.itemName)}</label>
+                  <input class="inp" id="cm-name" type="text" placeholder="e.g. Heavy Saree" value="${esc(state.customModal.name)}" />
+                </div>
+                <div class="row-2">
+                  <div>
+                    <label class="lbl">${esc(t.rate)}</label>
+                    <input class="inp" id="cm-rate" type="number" inputmode="numeric" placeholder="150" value="${esc(state.customModal.rate)}" />
+                  </div>
+                  <div>
+                    <label class="lbl">${esc(t.qty)}</label>
+                    <input class="inp" id="cm-qty" type="number" inputmode="numeric" value="${esc(state.customModal.qty)}" />
+                  </div>
+                </div>
+              </div>
+              <div class="modal-foot">
+                <button class="btn-primary" id="cm-add" style="width:100%">${esc(t.add)}</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // 5. Label Checklist Pop-Up Modal
+      if (state.labelModalToken) {
+        const lb = state.labelBills.find(b => b.token === state.labelModalToken);
+        if (lb) {
+          const { dc, rp } = getLabelCounts(lb.items);
+          html += `
+            <div class="modal-backdrop" id="label-backdrop">
+              <div class="modal-box">
+                <div class="modal-head">
+                  <div>
+                    <h2>Bill ${esc(lb.token)} · ${esc(lb.name)}</h2>
+                    <div class="tag-mini-row" style="justify-content:flex-start;margin-top:4px">
+                      ${dc ? `<span class="tag-pill tag-dc">${dc} DC</span>` : ''}
+                      ${rp ? `<span class="tag-pill tag-rp">${rp} RP</span>` : ''}
+                    </div>
+                  </div>
+                  <button class="close-btn" id="close-label-modal">✕</button>
+                </div>
+                <div class="modal-body">
+                  ${lb.items.map((it, idx) => `
+                    <button class="chk-row ${it.checked ? 'checked' : ''}" data-toggle-label-item="${idx}">
+                      <span class="chk-box">${it.checked ? '✓' : ''}</span>
+                      <div style="flex:1">
+                        <div style="font-size:15px;font-weight:700;color:var(--navy)">${esc(it.name)} × ${it.qty}</div>
+                        <div style="font-size:12px;font-weight:600;color:var(--muted)">${esc(SN[lg][it.svc])}</div>
+                      </div>
+                    </button>
+                  `).join('')}
+                </div>
+                <div class="modal-foot">
+                  <button class="${lb.tagged ? 'btn-danger' : 'btn-primary'}" id="btn-toggle-label-status" style="width:100%">
+                    ${lb.tagged ? esc(t.markUntagged) : esc(t.markTagged)}
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      // 6. Order Full Itemized Bill Pop-Up Modal
+      if (state.orderModalToken) {
+        const o = state.orders.find(x => x.token === state.orderModalToken);
+        if (o) {
+          const isHist = o.status === 'history';
+          const waPhone = o.phone ? '91' + o.phone.replace(/\D/g, '').slice(-10) : '';
+          const waMsg = `Hello ${o.name}, your ${state.shopName} order ${o.token} (₹${o.amt}) is ready for pickup. Thank you!`;
+          const waUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(waMsg)}`;
+
+          html += `
+            <div class="modal-backdrop" id="order-backdrop">
+              <div class="modal-box">
+                <div class="modal-head">
+                  <h2>Bill ${esc(o.token)}</h2>
+                  <button class="close-btn" id="close-order-modal">✕</button>
+                </div>
+                <div class="modal-body">
+                  <div class="receipt-box">
+                    <div class="receipt-head">
+                      <strong>${esc(state.shopName)}</strong>
+                      ${state.shopPhone ? `<div style="font-size:12px;color:var(--muted)">${esc(state.shopPhone)}</div>` : ''}
+                      <div style="font-size:13px;font-weight:700;color:var(--navy);margin-top:2px">Bill ${esc(o.token)} · ${esc(o.createdAt || '')}</div>
+                      <div style="font-size:12.5px;color:var(--muted)">${esc(o.name)}${o.phone ? ' · ' + esc(o.phone) : ''}</div>
+                      <div style="font-size:12px;font-weight:700;color:var(--green-dark);margin-top:2px">${esc(t.readyBy)}: ${esc(fmtNiceDate(o.due))}</div>
+                    </div>
+                    ${(o.lines || []).map(l => `
+                      <div class="receipt-row">
+                        <div>
+                          <div style="font-weight:700;color:var(--navy)">${esc(l.name)}</div>
+                          <div style="font-size:11.5px;color:var(--muted)">${esc(SN[lg][l.svc] || '')} · ${l.qty} × ₹${l.rate}</div>
+                        </div>
+                        <span style="font-family:'Space Grotesk',sans-serif;font-weight:700">₹${l.qty * l.rate}</span>
+                      </div>
+                    `).join('')}
+                    <div class="receipt-total-row">
+                      <span>${esc(t.total)}</span>
+                      <span>₹${o.amt}</span>
+                    </div>
+                    <div style="text-align:center;font-size:11.5px;font-weight:700;color:var(--muted)">${esc(t.postpaidNote)}</div>
+                  </div>
+                </div>
+                <div class="modal-foot">
+                  <a class="btn-wa" href="${waUrl}" target="_blank" rel="noopener">${esc(t.notifyWa)}</a>
+                  <button class="${isHist ? 'btn-outline' : 'btn-primary'}" id="btn-toggle-order-status" style="width:100%">
+                    ${isHist ? esc(t.moveToActive) : esc(t.moveToHistory)}
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      return html;
+    }
+
+    function render() {
+      const t = TT[state.lang];
+      let body = '';
+      if (state.view === 'dashboard') body = renderDashboard(t);
+      else if (state.view === 'labels') body = renderLabels(t);
+      else if (state.view === 'orders') body = renderOrders(t);
+      else if (state.view === 'settings') body = renderSettings(t);
+      else body = renderBilling(t);
+
+      document.getElementById('app').innerHTML = `
+        ${renderTopbar()}
+        <main class="main-area">${body}</main>
+        ${renderBottomNav(t)}
+        ${renderOverlays(t)}
+      `;
+
+      bindEvents();
+    }
+
+    /* ============================
+       Events
+       ============================ */
+    function bindEvents() {
+      const t = TT[state.lang];
+
+      // Language switch
+      document.querySelectorAll('[data-lang]').forEach(el => {
+        el.addEventListener('click', () => {
+          state.lang = el.dataset.lang;
+          render();
+        });
+      });
+
+      // Bottom navigation
+      document.querySelectorAll('[data-nav]').forEach(el => {
+        el.addEventListener('click', () => {
+          state.view = el.dataset.nav;
+          render();
+        });
+      });
+
+      // Dashboard
+      const dashSearch = document.getElementById('dash-search');
+      if (dashSearch) dashSearch.addEventListener('input', () => {
+        state.dashSearch = dashSearch.value;
+        state.dashPage = 0;
+        render();
+        const again = document.getElementById('dash-search');
+        if (again) { again.focus(); again.setSelectionRange(again.value.length, again.value.length); }
+      });
+      const dPrev = document.getElementById('d-prev');
+      if (dPrev) dPrev.addEventListener('click', () => { state.dashPage = Math.max(0, state.dashPage - 1); render(); });
+      const dNext = document.getElementById('d-next');
+      if (dNext) dNext.addEventListener('click', () => { state.dashPage += 1; render(); });
+
+      // New bill inputs
+      const custName = document.getElementById('cust-name');
+      if (custName) custName.addEventListener('input', () => {
+        state.bill.custName = custName.value;
+        updateBillingSummaryOnly();
+      });
+      const custPhone = document.getElementById('cust-phone');
+      if (custPhone) custPhone.addEventListener('input', () => {
+        state.bill.custPhone = custPhone.value.replace(/\D/g, '').slice(0, 12);
+        custPhone.value = state.bill.custPhone;
+        updateBillingSummaryOnly();
+      });
+
+      // Services & categories
+      document.querySelectorAll('[data-svc]').forEach(el => {
+        el.addEventListener('click', () => {
+          state.bill.svc = Number(el.dataset.svc);
+          render();
+        });
+      });
+      document.querySelectorAll('[data-cat]').forEach(el => {
+        el.addEventListener('click', () => {
+          state.bill.cat = Number(el.dataset.cat);
+          render();
+        });
+      });
+
+      // Garment tap (fast, no flicker) + long-press (Qty + Rate popup)
+      document.querySelectorAll('[data-garment]').forEach(tile => {
+        const g = Number(tile.dataset.garment);
+        let pressTimer = null;
+        let longPressed = false;
+
+        const startPress = () => {
+          longPressed = false;
+          pressTimer = setTimeout(() => {
+            longPressed = true;
+            const svc = state.bill.svc;
+            const existing = state.bill.lines.find(l => !l.custom && l.g === g && l.svc === svc);
+            state.qtyModal = {
+              open: true,
+              g,
+              svc,
+              qty: existing ? existing.qty : 1,
+              rate: existing ? existing.rate : ITEMS[g][2 + svc]
+            };
+            render();
+          }, 420);
+        };
+
+        const cancelPress = () => {
+          if (pressTimer) {
+            clearTimeout(pressTimer);
+            pressTimer = null;
+          }
+        };
+
+        tile.addEventListener('pointerdown', startPress);
+        tile.addEventListener('pointerup', () => {
+          cancelPress();
+          if (!longPressed) addStandardGarment(g, 1);
+        });
+        tile.addEventListener('pointerleave', cancelPress);
+        tile.addEventListener('pointercancel', cancelPress);
+        tile.addEventListener('contextmenu', e => e.preventDefault());
+      });
+
+      // Custom item button
+      const openCustomBtn = document.getElementById('btn-open-custom');
+      if (openCustomBtn) openCustomBtn.addEventListener('click', () => {
+        state.customModal = { open: true, name: '', rate: '', qty: 1 };
+        render();
+      });
+
+      // Bottom summary buttons
+      const clearBillBtn = document.getElementById('btn-clear-bill');
+      if (clearBillBtn) clearBillBtn.addEventListener('click', () => {
+        resetDraftBill();
+        render();
+      });
+      const viewBillBtn = document.getElementById('btn-view-bill');
+      if (viewBillBtn) viewBillBtn.addEventListener('click', () => {
+        state.bill.sheetOpen = true;
+        state.sheetExpanded = false;
+        render();
+      });
+
+      // Labels tab
+      document.querySelectorAll('[data-label-filter]').forEach(el => {
+        el.addEventListener('click', () => {
+          state.labelFilter = el.dataset.labelFilter;
+          state.labelPage = 0;
+          render();
+        });
+      });
+      document.querySelectorAll('[data-open-label]').forEach(el => {
+        el.addEventListener('click', () => {
+          state.labelModalToken = el.dataset.openLabel;
+          render();
+        });
+      });
+      const lPrev = document.getElementById('l-prev');
+      if (lPrev) lPrev.addEventListener('click', () => { state.labelPage = Math.max(0, state.labelPage - 1); render(); });
+      const lNext = document.getElementById('l-next');
+      if (lNext) lNext.addEventListener('click', () => { state.labelPage += 1; render(); });
+
+      // Orders tab
+      document.querySelectorAll('[data-order-filter]').forEach(el => {
+        el.addEventListener('click', () => {
+          state.orderFilter = el.dataset.orderFilter;
+          state.orderPage = 0;
+          render();
+        });
+      });
+      document.querySelectorAll('[data-open-order]').forEach(el => {
+        el.addEventListener('click', () => {
+          state.orderModalToken = el.dataset.openOrder;
+          render();
+        });
+      });
+      const oPrev = document.getElementById('o-prev');
+      if (oPrev) oPrev.addEventListener('click', () => { state.orderPage = Math.max(0, state.orderPage - 1); render(); });
+      const oNext = document.getElementById('o-next');
+      if (oNext) oNext.addEventListener('click', () => { state.orderPage += 1; render(); });
+
+      // Settings tab
+      document.querySelectorAll('[data-settings-tab]').forEach(el => {
+        el.addEventListener('click', () => { state.settingsTab = el.dataset.settingsTab; render(); });
+      });
+      document.querySelectorAll('[data-set-svc]').forEach(el => {
+        el.addEventListener('click', () => { state.settingsSvc = Number(el.dataset.setSvc); render(); });
+      });
+      document.querySelectorAll('[data-set-cat]').forEach(el => {
+        el.addEventListener('click', () => { state.settingsCat = Number(el.dataset.setCat); render(); });
+      });
+      document.querySelectorAll('[data-set-price-g]').forEach(el => {
+        el.addEventListener('change', () => {
+          const g = Number(el.dataset.setPriceG);
+          const val = Math.max(0, N(el.value));
+          ITEMS[g][2 + state.settingsSvc] = val;
+          el.value = val;
+          showToast(`${GN[state.lang][g]}: ₹${val}`);
+        });
+      });
+      const resetPricesBtn = document.getElementById('btn-reset-prices');
+      if (resetPricesBtn) resetPricesBtn.addEventListener('click', () => {
+        DEFAULT_ITEMS.forEach((row, idx) => { ITEMS[idx] = row.slice(); });
+        showToast(t.pricesReset);
+        render();
+      });
+      document.querySelectorAll('[data-set-due-days]').forEach(el => {
+        el.addEventListener('click', () => {
+          state.defaultDueDays = Number(el.dataset.setDueDays);
+          state.bill.dueDays = state.defaultDueDays;
+          state.bill.dueDate = addDaysIso(state.defaultDueDays);
+          render();
+        });
+      });
+      const saveSetBtn = document.getElementById('btn-save-settings');
+      if (saveSetBtn) saveSetBtn.addEventListener('click', () => {
+        const nmInp = document.getElementById('set-shop-name');
+        const phInp = document.getElementById('set-shop-phone');
+        const tkInp = document.getElementById('set-next-token');
+        if (nmInp && nmInp.value.trim()) state.shopName = nmInp.value.trim();
+        if (phInp) state.shopPhone = phInp.value.replace(/\D/g, '').slice(0, 12);
+        if (tkInp && N(tkInp.value) > 0) state.nextToken = N(tkInp.value);
+        showToast(t.settingsSaved);
+        render();
+      });
+
+      // Bill Drawer events
+      const billBackdrop = document.getElementById('bill-backdrop');
+      if (billBackdrop) billBackdrop.addEventListener('click', e => {
+        if (e.target === billBackdrop) { state.bill.sheetOpen = false; state.sheetExpanded = false; render(); }
+      });
+      const closeBillSheet = document.getElementById('close-bill-sheet');
+      if (closeBillSheet) closeBillSheet.addEventListener('click', () => {
+        state.bill.sheetOpen = false;
+        state.sheetExpanded = false;
+        render();
+      });
+      document.querySelectorAll('[data-line-dec]').forEach(el => {
+        el.addEventListener('click', () => {
+          const i = Number(el.dataset.lineDec);
+          state.bill.lines[i].qty -= 1;
+          if (state.bill.lines[i].qty <= 0) state.bill.lines.splice(i, 1);
+          render();
+        });
+      });
+      document.querySelectorAll('[data-line-inc]').forEach(el => {
+        el.addEventListener('click', () => {
+          const i = Number(el.dataset.lineInc);
+          state.bill.lines[i].qty += 1;
+          render();
+        });
+      });
+      document.querySelectorAll('[data-line-rate]').forEach(el => {
+        el.addEventListener('change', () => {
+          const i = Number(el.dataset.lineRate);
+          state.bill.lines[i].rate = Math.max(0, N(el.value));
+          render();
+        });
+      });
+      document.querySelectorAll('[data-due-days]').forEach(el => {
+        el.addEventListener('click', () => {
+          state.bill.dueDays = Number(el.dataset.dueDays);
+          state.bill.dueDate = addDaysIso(state.bill.dueDays);
+          render();
+        });
+      });
+
+      // Drag/swipe handle for half-to-full bill sheet
+      document.querySelectorAll('[data-sheet-drag]').forEach(el => {
+        let startY = 0;
+        el.addEventListener('pointerdown', e => {
+          startY = e.clientY;
+        });
+        el.addEventListener('pointerup', e => {
+          const dy = e.clientY - startY;
+          if (dy < -40) {
+            state.sheetExpanded = true;
+            render();
+          } else if (dy > 50) {
+            if (state.sheetExpanded) state.sheetExpanded = false;
+            else state.bill.sheetOpen = false;
+            render();
+          }
+        });
+      });
+
+      // Generate bill -> save order + queue labels + open receipt popup
+      const genBtn = document.getElementById('btn-generate-bill');
+      if (genBtn) genBtn.addEventListener('click', () => {
+        if (!state.bill.lines.length) return;
+        const { total } = getBillTotals();
+        const token = String(state.nextToken);
+        state.nextToken += 1;
+        const custName = state.bill.custName.trim() || t.walkIn;
+        const custPhone = state.bill.custPhone.trim();
+        const orderLines = state.bill.lines.map(l => ({
+          name: l.custom ? l.name : GN[state.lang][l.g],
+          svc: l.svc,
+          qty: l.qty,
+          rate: l.rate
+        }));
+
+        const newOrder = {
+          token,
+          name: custName,
+          phone: custPhone,
+          amt: total,
+          due: state.bill.dueDate,
+          createdAt: fmtNiceDate(addDaysIso(0)),
+          status: 'active',
+          lines: orderLines
+        };
+
+        state.orders.unshift(newOrder);
+
+        // Queue DC (svc 0) and RP (svc 2) items to Labels
+        const tagItems = orderLines.filter(l => l.svc === 0 || l.svc === 2).map(l => ({
+          name: l.name,
+          svc: l.svc,
+          qty: l.qty,
+          checked: false
+        }));
+        if (tagItems.length > 0) {
+          state.labelBills.unshift({
+            token,
+            name: custName,
+            tagged: false,
+            items: tagItems
+          });
+        }
+
+        state.bill.lastBill = newOrder;
+        state.bill.sheetOpen = false;
+        state.sheetExpanded = false;
+        state.bill.receiptOpen = true;
+        render();
+      });
+
+      // Receipt Modal events
+      const receiptBackdrop = document.getElementById('receipt-backdrop');
+      if (receiptBackdrop) receiptBackdrop.addEventListener('click', e => {
+        if (e.target === receiptBackdrop) { state.bill.receiptOpen = false; resetDraftBill(); render(); }
+      });
+      const closeReceipt = document.getElementById('close-receipt-modal');
+      if (closeReceipt) closeReceipt.addEventListener('click', () => {
+        state.bill.receiptOpen = false;
+        resetDraftBill();
+        render();
+      });
+      const receiptNew = document.getElementById('btn-receipt-new');
+      if (receiptNew) receiptNew.addEventListener('click', () => {
+        state.bill.receiptOpen = false;
+        resetDraftBill();
+        render();
+      });
+
+      // Qty + Rate Modal events
+      const qtyBackdrop = document.getElementById('qty-backdrop');
+      if (qtyBackdrop) qtyBackdrop.addEventListener('click', e => {
+        if (e.target === qtyBackdrop) { state.qtyModal.open = false; render(); }
+      });
+      const closeQty = document.getElementById('close-qty-modal');
+      if (closeQty) closeQty.addEventListener('click', () => { state.qtyModal.open = false; render(); });
+
+      const qmQtyInp = document.getElementById('qm-qty-inp');
+      const qmRateInp = document.getElementById('qm-rate-inp');
+      const qmDec = document.getElementById('qm-dec');
+      const qmInc = document.getElementById('qm-inc');
+      if (qmDec && qmQtyInp) qmDec.addEventListener('click', () => {
+        state.qtyModal.qty = Math.max(1, N(qmQtyInp.value) - 1);
+        qmQtyInp.value = state.qtyModal.qty;
+      });
+      if (qmInc && qmQtyInp) qmInc.addEventListener('click', () => {
+        state.qtyModal.qty = Math.max(1, N(qmQtyInp.value) + 1);
+        qmQtyInp.value = state.qtyModal.qty;
+      });
+      document.querySelectorAll('[data-qm-preset]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.qtyModal.qty = Number(btn.dataset.qmPreset);
+          if (qmQtyInp) qmQtyInp.value = state.qtyModal.qty;
+        });
+      });
+      const qmRemove = document.getElementById('qm-remove');
+      if (qmRemove) qmRemove.addEventListener('click', () => {
+        const { g, svc } = state.qtyModal;
+        const rate = qmRateInp ? Math.max(0, N(qmRateInp.value)) : state.qtyModal.rate;
+        state.bill.lines = state.bill.lines.filter(l => !( !l.custom && l.g === g && l.svc === svc && l.rate === rate ));
+        state.qtyModal.open = false;
+        render();
+      });
+      const qmSave = document.getElementById('qm-save');
+      if (qmSave) qmSave.addEventListener('click', () => {
+        const { g, svc } = state.qtyModal;
+        const qty = qmQtyInp ? Math.max(1, N(qmQtyInp.value)) : Math.max(1, state.qtyModal.qty);
+        const rate = qmRateInp ? Math.max(0, N(qmRateInp.value)) : state.qtyModal.rate;
+        const existing = state.bill.lines.find(l => !l.custom && l.g === g && l.svc === svc && l.rate === rate);
+        if (existing) {
+          existing.qty = qty;
+        } else {
+          state.bill.lines.push({ g, svc, name: GN[state.lang][g], qty, rate, custom: false });
+        }
+        state.qtyModal.open = false;
+        render();
+      });
+
+      // Custom Item Modal events
+      const customBackdrop = document.getElementById('custom-backdrop');
+      if (customBackdrop) customBackdrop.addEventListener('click', e => {
+        if (e.target === customBackdrop) { state.customModal.open = false; render(); }
+      });
+      const closeCustom = document.getElementById('close-custom-modal');
+      if (closeCustom) closeCustom.addEventListener('click', () => { state.customModal.open = false; render(); });
+      const cmName = document.getElementById('cm-name');
+      const cmRate = document.getElementById('cm-rate');
+      const cmQty = document.getElementById('cm-qty');
+      if (cmName) cmName.addEventListener('input', () => { state.customModal.name = cmName.value; });
+      if (cmRate) cmRate.addEventListener('input', () => { state.customModal.rate = cmRate.value; });
+      if (cmQty) cmQty.addEventListener('input', () => { state.customModal.qty = cmQty.value; });
+      const cmAdd = document.getElementById('cm-add');
+      if (cmAdd) cmAdd.addEventListener('click', () => {
+        const name = (cmName ? cmName.value : state.customModal.name).trim() || 'Custom item';
+        const rate = Math.max(0, N(cmRate ? cmRate.value : state.customModal.rate));
+        const qty = Math.max(1, N(cmQty ? cmQty.value : state.customModal.qty) || 1);
+        state.bill.lines.push({ g: -1, svc: state.bill.svc, name, qty, rate, custom: true });
+        state.customModal = { open: false, name: '', rate: '', qty: 1 };
+        showToast(t.customAdded);
+        render();
+      });
+
+      // Label Checklist Modal events
+      const labelBackdrop = document.getElementById('label-backdrop');
+      if (labelBackdrop) labelBackdrop.addEventListener('click', e => {
+        if (e.target === labelBackdrop) { state.labelModalToken = null; render(); }
+      });
+      const closeLabel = document.getElementById('close-label-modal');
+      if (closeLabel) closeLabel.addEventListener('click', () => { state.labelModalToken = null; render(); });
+      document.querySelectorAll('[data-toggle-label-item]').forEach(el => {
+        el.addEventListener('click', () => {
+          const lb = state.labelBills.find(b => b.token === state.labelModalToken);
+          if (!lb) return;
+          const idx = Number(el.dataset.toggleLabelItem);
+          lb.items[idx].checked = !lb.items[idx].checked;
+          render();
+        });
+      });
+      const toggleLabelStatus = document.getElementById('btn-toggle-label-status');
+      if (toggleLabelStatus) toggleLabelStatus.addEventListener('click', () => {
+        const lb = state.labelBills.find(b => b.token === state.labelModalToken);
+        if (!lb) return;
+        lb.tagged = !lb.tagged;
+        lb.items.forEach(it => { it.checked = lb.tagged; });
+        state.labelModalToken = null;
+        render();
+      });
+
+      // Order Full Bill Modal events
+      const orderBackdrop = document.getElementById('order-backdrop');
+      if (orderBackdrop) orderBackdrop.addEventListener('click', e => {
+        if (e.target === orderBackdrop) { state.orderModalToken = null; render(); }
+      });
+      const closeOrder = document.getElementById('close-order-modal');
+      if (closeOrder) closeOrder.addEventListener('click', () => { state.orderModalToken = null; render(); });
+      const toggleOrderStatus = document.getElementById('btn-toggle-order-status');
+      if (toggleOrderStatus) toggleOrderStatus.addEventListener('click', () => {
+        const o = state.orders.find(x => x.token === state.orderModalToken);
+        if (!o) return;
+        o.status = o.status === 'history' ? 'active' : 'history';
+        state.orderModalToken = null;
+        render();
+      });
+    }
+
+    render();
+  </script>
+</body>
+</html>

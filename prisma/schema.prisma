@@ -1,0 +1,418 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  owner
+  manager
+  staff
+}
+
+enum OrderStatus {
+  received
+  ready
+  delivered
+  cancelled
+}
+
+enum PaymentStatus {
+  unpaid
+  partial
+  paid
+}
+
+enum PaymentMode {
+  Cash
+  UPI
+  Card
+}
+
+enum CounterResetPolicy {
+  none
+  yearly_fy
+  yearly_cal
+}
+
+model Shop {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String   @default("")
+  address   String   @default("")
+  gstin     String   @default("")
+  slug      String   @unique
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  users        User[]
+  sessions     Session[]
+  customers    Customer[]
+  services     Service[]
+  categories   Category[]
+  garments     Garment[]
+  prices       Price[]
+  billCounters BillCounter[]
+  orders       Order[]
+  orderLines   OrderLine[]
+  payments     Payment[]
+  labelTasks   LabelTask[]
+  labelItems   LabelItem[]
+  settings     Setting[]
+  auditLogs    AuditLog[]
+  syncOps      SyncOp[]
+
+  @@map("shops")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  shopId       String   @map("shop_id")
+  name         String
+  email        String
+  passwordHash String   @map("password_hash")
+  pinHash      String?  @map("pin_hash")
+  role         UserRole @default(staff)
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(3)
+
+  shop            Shop       @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  sessions        Session[]
+  createdOrders   Order[]    @relation("OrderCreatedBy")
+  cancelledOrders Order[]    @relation("OrderCancelledBy")
+  payments        Payment[]  @relation("PaymentReceivedBy")
+  taggedLabels    LabelTask[] @relation("LabelTaggedBy")
+  auditLogs       AuditLog[] @relation("AuditActor")
+
+  @@unique([shopId, email])
+  @@index([shopId, isActive])
+  @@map("users")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  shopId       String   @map("shop_id")
+  userId       String   @map("user_id")
+  tokenHash    String   @unique @map("token_hash")
+  expiresAt    DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+  lastActiveAt DateTime @default(now()) @db.Timestamptz(3)
+
+  shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([shopId, userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+model Customer {
+  id        String    @id @default(cuid())
+  shopId    String    @map("shop_id")
+  name      String
+  phone     String?
+  notes     String    @default("")
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @db.Timestamptz(3)
+
+  shop   Shop    @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  orders Order[]
+
+  @@unique([shopId, phone])
+  @@index([shopId, name])
+  @@index([shopId, phone])
+  @@map("customers")
+}
+
+model Service {
+  id             String   @id @default(cuid())
+  shopId         String   @map("shop_id")
+  code           String
+  iconKey        String   @default("hanger") @map("icon_key")
+  colorHex       String   @default("#0A7B83") @map("color_hex")
+  nameEn         String   @map("name_en")
+  nameMr         String   @map("name_mr")
+  nameHi         String   @map("name_hi")
+  sortOrder      Int      @default(0) @map("sort_order")
+  isLabelDefault Boolean  @default(false) @map("is_label_default")
+  isHidden       Boolean  @default(false) @map("is_hidden")
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @db.Timestamptz(3)
+
+  shop       Shop        @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  prices     Price[]
+  orderLines OrderLine[]
+  labelItems LabelItem[]
+
+  @@unique([shopId, code])
+  @@index([shopId, sortOrder])
+  @@map("services")
+}
+
+model Category {
+  id        String   @id @default(cuid())
+  shopId    String   @map("shop_id")
+  slug      String
+  nameEn    String   @map("name_en")
+  nameMr    String   @map("name_mr")
+  nameHi    String   @map("name_hi")
+  sortOrder Int      @default(0) @map("sort_order")
+  isHidden  Boolean  @default(false) @map("is_hidden")
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  shop     Shop      @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  garments Garment[]
+
+  @@unique([shopId, slug])
+  @@index([shopId, sortOrder])
+  @@map("categories")
+}
+
+model Garment {
+  id         String   @id @default(cuid())
+  shopId     String   @map("shop_id")
+  categoryId String   @map("category_id")
+  slug       String
+  iconKey    String   @default("shirt") @map("icon_key")
+  nameEn     String   @map("name_en")
+  nameMr     String   @map("name_mr")
+  nameHi     String   @map("name_hi")
+  sortOrder  Int      @default(0) @map("sort_order")
+  isHidden   Boolean  @default(false) @map("is_hidden")
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(3)
+
+  shop       Shop        @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  category   Category    @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  prices     Price[]
+  orderLines OrderLine[]
+
+  @@unique([shopId, slug])
+  @@index([shopId, categoryId, sortOrder])
+  @@map("garments")
+}
+
+model Price {
+  id         String   @id @default(cuid())
+  shopId     String   @map("shop_id")
+  garmentId  String   @map("garment_id")
+  serviceId  String   @map("service_id")
+  pricePaise Int      @map("price_paise")
+  updatedAt  DateTime @updatedAt @db.Timestamptz(3)
+
+  shop    Shop    @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  garment Garment @relation(fields: [garmentId], references: [id], onDelete: Cascade)
+  service Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@unique([garmentId, serviceId])
+  @@index([shopId, serviceId])
+  @@map("prices")
+}
+
+model BillCounter {
+  id          String             @id @default(cuid())
+  shopId      String             @map("shop_id")
+  scope       String             @default("default")
+  nextValue   Int                @default(1001) @map("next_value")
+  prefix      String             @default("")
+  resetPolicy CounterResetPolicy @default(none) @map("reset_policy")
+  updatedAt   DateTime           @updatedAt @db.Timestamptz(3)
+
+  shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@unique([shopId, scope])
+  @@map("bill_counters")
+}
+
+model Order {
+  id                    String        @id @default(cuid())
+  shopId                String        @map("shop_id")
+  customerId            String?       @map("customer_id")
+  clientUuid            String?       @map("client_uuid")
+  billNumber            String        @map("bill_number")
+  billSeq               Int           @map("bill_seq")
+  customerNameSnap      String        @map("customer_name_snap")
+  customerPhoneSnap     String        @default("") @map("customer_phone_snap")
+  shopSnapJson          Json          @map("shop_snap_json")
+  status                OrderStatus   @default(received)
+  dueDate               String        @map("due_date")
+  businessDate          String        @map("business_date")
+  subtotalPaise         Int           @map("subtotal_paise")
+  express               Boolean       @default(false)
+  expressPct            Int           @default(0) @map("express_pct")
+  expressSurchargePaise Int           @default(0) @map("express_surcharge_paise")
+  discountPaise         Int           @default(0) @map("discount_paise")
+  gstEnabled            Boolean       @default(false) @map("gst_enabled")
+  gstRateBps            Int           @default(0) @map("gst_rate_bps")
+  gstPaise              Int           @default(0) @map("gst_paise")
+  totalPaise            Int           @map("total_paise")
+  paidPaise             Int           @default(0) @map("paid_paise")
+  paymentStatus         PaymentStatus @default(unpaid) @map("payment_status")
+  cancelReason          String?       @map("cancel_reason")
+  cancelledAt           DateTime?     @map("cancelled_at") @db.Timestamptz(3)
+  cancelledById         String?       @map("cancelled_by_id")
+  deliveredAt           DateTime?     @map("delivered_at") @db.Timestamptz(3)
+  createdById           String?       @map("created_by_id")
+  createdAt             DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime      @updatedAt @db.Timestamptz(3)
+
+  shop        Shop        @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  customer    Customer?   @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  createdBy   User?       @relation("OrderCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  cancelledBy User?       @relation("OrderCancelledBy", fields: [cancelledById], references: [id], onDelete: SetNull)
+  lines       OrderLine[]
+  payments    Payment[]
+  labelTask   LabelTask?
+
+  @@unique([shopId, billNumber])
+  @@unique([shopId, clientUuid])
+  @@index([shopId, createdAt(sort: Desc)])
+  @@index([shopId, status, dueDate])
+  @@index([shopId, businessDate])
+  @@index([shopId, customerId])
+  @@index([shopId, paymentStatus])
+  @@map("orders")
+}
+
+model OrderLine {
+  id              String   @id @default(cuid())
+  shopId          String   @map("shop_id")
+  orderId         String   @map("order_id")
+  garmentId       String?  @map("garment_id")
+  serviceId       String?  @map("service_id")
+  garmentNameSnap String   @map("garment_name_snap")
+  serviceNameSnap String   @map("service_name_snap")
+  serviceCodeSnap String   @map("service_code_snap")
+  isCustom        Boolean  @default(false) @map("is_custom")
+  qty             Int
+  ratePaise       Int      @map("rate_paise")
+  lineTotalPaise  Int      @map("line_total_paise")
+  lineNote        String   @default("") @map("line_note")
+  createdAt       DateTime @default(now()) @db.Timestamptz(3)
+
+  shop       Shop        @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  order      Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  garment    Garment?    @relation(fields: [garmentId], references: [id], onDelete: SetNull)
+  service    Service?    @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  labelItems LabelItem[]
+
+  @@index([shopId, orderId])
+  @@map("order_lines")
+}
+
+model Payment {
+  id           String      @id @default(cuid())
+  shopId       String      @map("shop_id")
+  orderId      String      @map("order_id")
+  clientOpId   String?     @map("client_op_id")
+  mode         PaymentMode
+  amountPaise  Int         @map("amount_paise")
+  isRefund     Boolean     @default(false) @map("is_refund")
+  note         String      @default("")
+  receivedAt   DateTime    @default(now()) @db.Timestamptz(3)
+  receivedById String?     @map("received_by_id")
+
+  shop       Shop  @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  order      Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  receivedBy User? @relation("PaymentReceivedBy", fields: [receivedById], references: [id], onDelete: SetNull)
+
+  @@unique([shopId, clientOpId])
+  @@index([shopId, orderId, receivedAt(sort: Desc)])
+  @@map("payments")
+}
+
+model LabelTask {
+  id           String    @id @default(cuid())
+  shopId       String    @map("shop_id")
+  orderId      String    @unique @map("order_id")
+  billNumber   String    @map("bill_number")
+  customerName String    @map("customer_name")
+  tagged       Boolean   @default(false)
+  taggedAt     DateTime? @map("tagged_at") @db.Timestamptz(3)
+  taggedById   String?   @map("tagged_by_id")
+  createdAt    DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime  @updatedAt @db.Timestamptz(3)
+
+  shop     Shop        @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  order    Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  taggedBy User?       @relation("LabelTaggedBy", fields: [taggedById], references: [id], onDelete: SetNull)
+  items    LabelItem[]
+
+  @@index([shopId, tagged, updatedAt(sort: Desc)])
+  @@map("label_tasks")
+}
+
+model LabelItem {
+  id          String    @id @default(cuid())
+  shopId      String    @map("shop_id")
+  labelTaskId String    @map("label_task_id")
+  orderLineId String?   @map("order_line_id")
+  serviceId   String?   @map("service_id")
+  itemName    String    @map("item_name")
+  serviceCode String    @map("service_code")
+  qty         Int
+  checked     Boolean   @default(false)
+  checkedAt   DateTime? @map("checked_at") @db.Timestamptz(3)
+
+  shop      Shop       @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  labelTask LabelTask  @relation(fields: [labelTaskId], references: [id], onDelete: Cascade)
+  orderLine OrderLine? @relation(fields: [orderLineId], references: [id], onDelete: SetNull)
+  service   Service?   @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+
+  @@index([shopId, labelTaskId])
+  @@map("label_items")
+}
+
+model Setting {
+  id        String   @id @default(cuid())
+  shopId    String   @map("shop_id")
+  key       String
+  valueJson Json     @map("value_json")
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@unique([shopId, key])
+  @@map("settings")
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  shopId      String   @map("shop_id")
+  actorUserId String?  @map("actor_user_id")
+  entityType  String   @map("entity_type")
+  entityId    String   @map("entity_id")
+  action      String
+  reason      String?
+  diffJson    Json?    @map("diff_json")
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+
+  shop  Shop  @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  actor User? @relation("AuditActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([shopId, createdAt(sort: Desc)])
+  @@index([shopId, entityType, entityId])
+  @@map("audit_log")
+}
+
+model SyncOp {
+  id           String   @id @default(cuid())
+  shopId       String   @map("shop_id")
+  clientOpId   String   @map("client_op_id")
+  opType       String   @map("op_type")
+  entityId     String?  @map("entity_id")
+  status       String   @default("applied")
+  responseJson Json?    @map("response_json")
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+
+  shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@unique([shopId, clientOpId])
+  @@map("sync_ops")
+}

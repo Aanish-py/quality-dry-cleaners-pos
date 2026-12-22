@@ -1,0 +1,38 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: qdc-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: qdc
+      POSTGRES_PASSWORD: qdc_dev_password
+      POSTGRES_DB: qdc_pos
+    ports:
+      - "5432:5432"
+    volumes:
+      - qdc_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U qdc -d qdc_pos"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: qdc-app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://qdc:qdc_dev_password@postgres:5432/qdc_pos?schema=public
+      SESSION_SECRET: ${SESSION_SECRET:-dev-local-session-secret-change-in-production-32chars}
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+      NODE_ENV: production
+    ports:
+      - "3000:3000"
+
+volumes:
+  qdc_pgdata:
